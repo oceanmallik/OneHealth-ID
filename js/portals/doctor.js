@@ -11,6 +11,7 @@ import {
   getActivePrescription,
   createPrescription,
   getFiles,
+  getLabResults,
 } from '../api.js';
 import { el, toast, setLoading } from '../ui.js';
 import { renderAlertBanner } from '../components/alert-banner.js';
@@ -19,6 +20,7 @@ import { renderPrescriptionCard } from '../components/prescription-card.js';
 import { initXrayViewer } from '../viewers/xray.js';
 import { initAngiogramViewer } from '../viewers/angiogram.js';
 import { initEcgViewer } from '../viewers/ecg.js';
+import { initVitalsViewer } from '../viewers/vitals.js';
 
 const ONEHEALTH_ID_REGEX = /^[mf]-\d{6}$/;
 const RECENT_IDS_KEY = 'onehealth_doctor_recent_ids';
@@ -626,6 +628,7 @@ export function initDoctorPortal() {
   let timelineState = { loading: false, error: null, data: [], filter: 'all' };
   let rxState = { loading: false, error: null, data: null };
   let filesState = { loading: false, error: null, data: [] };
+  let labsState = { loading: false, error: null, data: [] };
   let activeTab = 'timeline';
 
   function renderInitialEmpty() {
@@ -846,6 +849,65 @@ export function initDoctorPortal() {
     if (updatedPanel) renderScansTabBody(updatedPanel);
   }
 
+  function renderLabsTabBody(container) {
+    let labsRoot = container.querySelector('#labs-viewer-root');
+    if (!labsRoot) {
+      labsRoot = el('div', { id: 'labs-viewer-root', class: 'mt-4' });
+      container.replaceChildren(
+        el('div', { class: 'card-header' }, [
+          el('h3', { class: 'card-title' }, 'Labs & Vitals'),
+        ]),
+        labsRoot
+      );
+    }
+
+    if (labsState.loading) {
+      labsRoot.replaceChildren(
+        el('div', { 'aria-busy': 'true' }, [
+          el('div', { class: 'skeleton-block' }),
+          el('div', { class: 'skeleton-block skeleton-block--short' }),
+        ])
+      );
+      return;
+    }
+
+    if (labsState.error) {
+      labsRoot.replaceChildren(
+        el('div', { role: 'alert' }, [
+          el(
+            'p',
+            { class: 'state-message state-message--error' },
+            labsState.error.message || 'Could not load lab results.'
+          ),
+          el(
+            'button',
+            { type: 'button', class: 'btn btn-outline btn-sm', onClick: () => refreshLabs() },
+            'Try Again'
+          ),
+        ])
+      );
+      return;
+    }
+
+    initVitalsViewer(labsRoot, labsState.data);
+  }
+
+  async function refreshLabs() {
+    if (!activePatient) return;
+    labsState = { loading: true, error: null, data: [] };
+    const panel = document.getElementById('labs-tab');
+    if (panel) renderLabsTabBody(panel);
+
+    const { data, error } = await getLabResults(activePatient.onehealth_id);
+    labsState = {
+      loading: false,
+      error,
+      data: data || [],
+    };
+    const updatedPanel = document.getElementById('labs-tab');
+    if (updatedPanel) renderLabsTabBody(updatedPanel);
+  }
+
   async function refreshTimeline() {
     if (!activePatient) return;
     timelineState = { ...timelineState, loading: true, error: null };
@@ -918,23 +980,12 @@ export function initDoctorPortal() {
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-scans',
     });
-    const panelLabs = el(
-      'div',
-      {
-        id: 'labs-tab',
-        class: 'card',
-        role: 'tabpanel',
-        'aria-labelledby': 'tab-btn-labs',
-      },
-      [
-        el('h3', { class: 'card-title' }, 'Labs & Vitals'),
-        el(
-          'p',
-          { class: 'state-message mt-4' },
-          'Blood test trends and vitals charts will load here.'
-        ),
-      ]
-    );
+    const panelLabs = el('div', {
+      id: 'labs-tab',
+      class: 'card',
+      role: 'tabpanel',
+      'aria-labelledby': 'tab-btn-labs',
+    });
 
     const panelsByTab = {
       timeline: panelTimeline,
@@ -989,6 +1040,7 @@ export function initDoctorPortal() {
     renderTimelineTabBody(panelTimeline);
     renderPrescriptionTabBody(panelPrescription);
     renderScansTabBody(panelScans);
+    renderLabsTabBody(panelLabs);
 
     document.dispatchEvent(
       new CustomEvent('onehealth:patient-loaded', { detail: { patient } })
@@ -1061,12 +1113,18 @@ export function initDoctorPortal() {
     timelineState = { loading: true, error: null, data: [], filter: 'all' };
     rxState = { loading: true, error: null, data: null };
     filesState = { loading: true, error: null, data: [] };
+    labsState = { loading: true, error: null, data: [] };
 
     saveRecentId(patient.onehealth_id);
     renderRecentChips();
     renderPatientWorkspace(patient);
 
-    await Promise.all([refreshTimeline(), refreshPrescription(), refreshFiles()]);
+    await Promise.all([
+      refreshTimeline(),
+      refreshPrescription(),
+      refreshFiles(),
+      refreshLabs(),
+    ]);
   }
 
   searchForm.addEventListener('submit', (e) => {
