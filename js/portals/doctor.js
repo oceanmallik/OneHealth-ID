@@ -10,11 +10,13 @@ import {
   getTimeline,
   getActivePrescription,
   createPrescription,
+  getFiles,
 } from '../api.js';
 import { el, toast, setLoading } from '../ui.js';
 import { renderAlertBanner } from '../components/alert-banner.js';
 import { renderTimeline } from '../components/timeline.js';
 import { renderPrescriptionCard } from '../components/prescription-card.js';
+import { initXrayViewer } from '../viewers/xray.js';
 
 const ONEHEALTH_ID_REGEX = /^[mf]-\d{6}$/;
 const RECENT_IDS_KEY = 'onehealth_doctor_recent_ids';
@@ -621,6 +623,7 @@ export function initDoctorPortal() {
   let activePatient = null;
   let timelineState = { loading: false, error: null, data: [], filter: 'all' };
   let rxState = { loading: false, error: null, data: null };
+  let filesState = { loading: false, error: null, data: [] };
   let activeTab = 'timeline';
 
   function renderInitialEmpty() {
@@ -736,6 +739,72 @@ export function initDoctorPortal() {
     );
   }
 
+  function renderScansTabBody(container) {
+    let xrayRoot = container.querySelector('#xray-viewer-root');
+    if (!xrayRoot) {
+      xrayRoot = el('div', { id: 'xray-viewer-root', class: 'mt-4' });
+      const xraySubsection = el(
+        'section',
+        { class: 'scans-subsection', 'aria-labelledby': 'xray-subsection-heading' },
+        [
+          el('div', { class: 'card-header' }, [
+            el('h3', { id: 'xray-subsection-heading', class: 'card-title' }, 'X-ray / Ultrasound'),
+          ]),
+          xrayRoot,
+        ]
+      );
+      container.replaceChildren(xraySubsection);
+    }
+
+    if (filesState.loading) {
+      initXrayViewer(xrayRoot, []);
+      xrayRoot.replaceChildren(
+        el('div', { 'aria-busy': 'true' }, [
+          el('div', { class: 'skeleton-block' }),
+          el('div', { class: 'skeleton-block skeleton-block--short' }),
+        ])
+      );
+      return;
+    }
+
+    if (filesState.error) {
+      initXrayViewer(xrayRoot, []);
+      xrayRoot.replaceChildren(
+        el('div', { role: 'alert' }, [
+          el(
+            'p',
+            { class: 'state-message state-message--error' },
+            filesState.error.message || 'Could not load scans.'
+          ),
+          el(
+            'button',
+            { type: 'button', class: 'btn btn-outline btn-sm', onClick: () => refreshFiles() },
+            'Try Again'
+          ),
+        ])
+      );
+      return;
+    }
+
+    initXrayViewer(xrayRoot, filesState.data);
+  }
+
+  async function refreshFiles() {
+    if (!activePatient) return;
+    filesState = { loading: true, error: null, data: [] };
+    const panel = document.getElementById('scans-tab');
+    if (panel) renderScansTabBody(panel);
+
+    const { data, error } = await getFiles(activePatient.onehealth_id);
+    filesState = {
+      loading: false,
+      error,
+      data: data || [],
+    };
+    const updatedPanel = document.getElementById('scans-tab');
+    if (updatedPanel) renderScansTabBody(updatedPanel);
+  }
+
   async function refreshTimeline() {
     if (!activePatient) return;
     timelineState = { ...timelineState, loading: true, error: null };
@@ -802,23 +871,12 @@ export function initDoctorPortal() {
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-prescription',
     });
-    const panelScans = el(
-      'div',
-      {
-        id: 'scans-tab',
-        class: 'card',
-        role: 'tabpanel',
-        'aria-labelledby': 'tab-btn-scans',
-      },
-      [
-        el('h3', { class: 'card-title' }, 'Scans & Reports'),
-        el(
-          'p',
-          { class: 'state-message mt-4' },
-          'X-Ray, Ultrasound, Angiogram, and ECG viewers will load here.'
-        ),
-      ]
-    );
+    const panelScans = el('div', {
+      id: 'scans-tab',
+      class: 'card',
+      role: 'tabpanel',
+      'aria-labelledby': 'tab-btn-scans',
+    });
     const panelLabs = el(
       'div',
       {
@@ -889,6 +947,7 @@ export function initDoctorPortal() {
 
     renderTimelineTabBody(panelTimeline);
     renderPrescriptionTabBody(panelPrescription);
+    renderScansTabBody(panelScans);
 
     document.dispatchEvent(
       new CustomEvent('onehealth:patient-loaded', { detail: { patient } })
@@ -911,6 +970,9 @@ export function initDoctorPortal() {
       searchInput.focus();
       return;
     }
+
+    const prevXrayRoot = document.getElementById('xray-viewer-root');
+    if (prevXrayRoot) initXrayViewer(prevXrayRoot, []);
 
     setLoading(searchBtn, true, 'Searching...');
     resultsArea.replaceChildren(
@@ -953,12 +1015,13 @@ export function initDoctorPortal() {
     activeTab = 'timeline';
     timelineState = { loading: true, error: null, data: [], filter: 'all' };
     rxState = { loading: true, error: null, data: null };
+    filesState = { loading: true, error: null, data: [] };
 
     saveRecentId(patient.onehealth_id);
     renderRecentChips();
     renderPatientWorkspace(patient);
 
-    await Promise.all([refreshTimeline(), refreshPrescription()]);
+    await Promise.all([refreshTimeline(), refreshPrescription(), refreshFiles()]);
   }
 
   searchForm.addEventListener('submit', (e) => {
