@@ -1697,3 +1697,127 @@
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
+
+/* ==========================================================================
+   ECG Rhythm Strip Viewer
+   ========================================================================== */
+
+.ecg-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ecg-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ecg-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ecg-hr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (min-width: 600px) {
+  .ecg-hr-box {
+    align-items: flex-end;
+  }
+}
+
+.ecg-hr-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ecg-hr-badge {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+
+.ecg-disclaimer {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.ecg-canvas-wrap {
+  width: 100%;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: #fff6f6;
+}
+
+.ecg-canvas {
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.ecg-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.ecg-canvas.is-caliper {
+  cursor: crosshair;
+}
+
+.ecg-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ecg-scroll-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ecg-scrollbar {
+  flex: 1;
+  min-width: 180px;
+  accent-color: var(--color-primary);
+  min-height: 28px;
+}
+
+.ecg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ecg-group-label {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  align-self: center;
+}
+
+.ecg-caliper-readout {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}

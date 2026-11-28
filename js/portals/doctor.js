@@ -18,6 +18,7 @@ import { renderTimeline } from '../components/timeline.js';
 import { renderPrescriptionCard } from '../components/prescription-card.js';
 import { initXrayViewer } from '../viewers/xray.js';
 import { initAngiogramViewer } from '../viewers/angiogram.js';
+import { initEcgViewer } from '../viewers/ecg.js';
 
 const ONEHEALTH_ID_REGEX = /^[mf]-\d{6}$/;
 const RECENT_IDS_KEY = 'onehealth_doctor_recent_ids';
@@ -743,10 +744,12 @@ export function initDoctorPortal() {
   function renderScansTabBody(container) {
     let xrayRoot = container.querySelector('#xray-viewer-root');
     let angioRoot = container.querySelector('#angiogram-viewer-root');
+    let ecgRoot = container.querySelector('#ecg-viewer-root');
 
-    if (!xrayRoot || !angioRoot) {
+    if (!xrayRoot || !angioRoot || !ecgRoot) {
       xrayRoot = el('div', { id: 'xray-viewer-root', class: 'mt-4' });
       angioRoot = el('div', { id: 'angiogram-viewer-root', class: 'mt-4' });
+      ecgRoot = el('div', { id: 'ecg-viewer-root', class: 'mt-4' });
 
       const xraySubsection = el(
         'section',
@@ -770,12 +773,24 @@ export function initDoctorPortal() {
         ]
       );
 
-      container.replaceChildren(xraySubsection, angioSubsection);
+      const ecgSubsection = el(
+        'section',
+        { class: 'scans-subsection scans-subsection--spaced', 'aria-labelledby': 'ecg-subsection-heading' },
+        [
+          el('div', { class: 'card-header' }, [
+            el('h3', { id: 'ecg-subsection-heading', class: 'card-title' }, 'ECG Rhythm Strip'),
+          ]),
+          ecgRoot,
+        ]
+      );
+
+      container.replaceChildren(xraySubsection, angioSubsection, ecgSubsection);
     }
 
     if (filesState.loading) {
       initXrayViewer(xrayRoot, []);
       initAngiogramViewer(angioRoot, []);
+      initEcgViewer(ecgRoot, []);
       const makeSkeleton = () =>
         el('div', { 'aria-busy': 'true' }, [
           el('div', { class: 'skeleton-block' }),
@@ -783,12 +798,14 @@ export function initDoctorPortal() {
         ]);
       xrayRoot.replaceChildren(makeSkeleton());
       angioRoot.replaceChildren(makeSkeleton());
+      ecgRoot.replaceChildren(makeSkeleton());
       return;
     }
 
     if (filesState.error) {
       initXrayViewer(xrayRoot, []);
       initAngiogramViewer(angioRoot, []);
+      initEcgViewer(ecgRoot, []);
       const makeErr = () =>
         el('div', { role: 'alert' }, [
           el(
@@ -804,11 +821,13 @@ export function initDoctorPortal() {
         ]);
       xrayRoot.replaceChildren(makeErr());
       angioRoot.replaceChildren(makeErr());
+      ecgRoot.replaceChildren(makeErr());
       return;
     }
 
     initXrayViewer(xrayRoot, filesState.data);
     initAngiogramViewer(angioRoot, filesState.data);
+    initEcgViewer(ecgRoot, filesState.data);
   }
 
   async function refreshFiles() {
@@ -997,6 +1016,8 @@ export function initDoctorPortal() {
     if (prevXrayRoot) initXrayViewer(prevXrayRoot, []);
     const prevAngioRoot = document.getElementById('angiogram-viewer-root');
     if (prevAngioRoot) initAngiogramViewer(prevAngioRoot, []);
+    const prevEcgRoot = document.getElementById('ecg-viewer-root');
+    if (prevEcgRoot) initEcgViewer(prevEcgRoot, []);
 
     setLoading(searchBtn, true, 'Searching...');
     resultsArea.replaceChildren(
