@@ -12,6 +12,9 @@
   />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
+  <script>
+    (function () { try { if (localStorage.getItem('onehealth_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (_) {} })();
+  </script>
 </head>
 <body>
   <header class="topbar no-print">
@@ -36,6 +39,7 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-label">ONLINE</span>
         </div>
+        <button id="theme-toggle-btn" class="btn btn-secondary btn-sm theme-toggle-btn" type="button" aria-label="Switch to dark mode">Dark</button>
       </div>
     </div>
   </header>
@@ -244,7 +248,9 @@
       getPortalPath,
       friendlyAuthError,
     } from './js/auth.js';
-    import { toast, setLoading } from './js/ui.js';
+    import { toast, setLoading, initThemeToggle } from './js/ui.js';
+
+    initThemeToggle();
 
     const sessionCheckEl = document.getElementById('session-check');
     const authCardEl = document.getElementById('auth-card');

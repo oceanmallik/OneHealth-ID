@@ -3,7 +3,7 @@
  * Relies on Supabase Auth + Postgres RLS on the `profiles` table.
  */
 import { supabase } from './supabase.js';
-import { setLoading, toast } from './ui.js';
+import { setLoading, toast, initThemeToggle } from './ui.js';
 
 export const ROLE_PORTALS = Object.freeze({
   patient: '/patient.html',
@@ -179,6 +179,7 @@ export async function requireRole(allowedRole) {
  * @param {{ full_name?: string }} profile
  */
 export function initPortalNav(profile) {
+  initThemeToggle();
   const nameEl = document.getElementById('nav-user-name');
   if (nameEl) {
     nameEl.textContent = profile.full_name || 'Account';

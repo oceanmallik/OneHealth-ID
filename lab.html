@@ -12,6 +12,9 @@
   />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
+  <script>
+    (function () { try { if (localStorage.getItem('onehealth_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (_) {} })();
+  </script>
 </head>
 <body>
   <header class="topbar no-print">
@@ -38,6 +41,7 @@
         </div>
         <span id="nav-user-name" class="nav-user"></span>
         <span class="badge badge-neutral">Lab Technician</span>
+        <button id="theme-toggle-btn" class="btn btn-secondary btn-sm theme-toggle-btn" type="button" aria-label="Switch to dark mode">Dark</button>
         <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Logout</button>
       </div>
     </div>

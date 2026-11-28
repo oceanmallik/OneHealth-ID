@@ -4,6 +4,67 @@
  */
 
 const TOAST_TYPES = new Set(['info', 'success', 'warning', 'error']);
+const THEME_STORAGE_KEY = 'onehealth_theme';
+
+/**
+ * Read active theme ('light' is default; 'dark' only if explicitly stored/applied).
+ * @returns {'light'|'dark'}
+ */
+export function getTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+}
+
+/**
+ * Apply and persist the active theme ('light' or 'dark').
+ * @param {'light'|'dark'} theme
+ */
+export function setTheme(theme) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  if (next === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // ignore storage errors
+  }
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) syncThemeButton(btn, next);
+}
+
+function syncThemeButton(btn, theme) {
+  const isDark = theme === 'dark';
+  btn.textContent = isDark ? 'Light' : 'Dark';
+  btn.setAttribute('aria-pressed', String(isDark));
+  btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+
+/**
+ * Initialize light/dark theme (defaulting to white light mode) and wire toggle button.
+ */
+export function initThemeToggle() {
+  const active = getTheme();
+  if (active === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+
+  const btn = document.getElementById('theme-toggle-btn');
+  if (!btn) return;
+  syncThemeButton(btn, active);
+  if (btn.dataset.themeBound === 'true') return;
+  btn.dataset.themeBound = 'true';
+  btn.addEventListener('click', () => {
+    setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  });
+}
 
 /**
  * Ensure a single accessible toast container exists in document.body.
