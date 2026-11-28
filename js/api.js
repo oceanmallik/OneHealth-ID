@@ -324,9 +324,10 @@ export async function getSignedUrl(storagePath) {
  * @param {'xray'|'ultrasound'|'angiogram'|'ecg'|'other'} metadata.file_type
  * @param {string} [metadata.title]
  * @param {string} [metadata.notes]
+ * @param {string} [metadata.taken_at]
  * @returns {Promise<{ data: object|null, error: Error|null }>}
  */
-export async function uploadFile(onehealthId, file, { file_type, title, notes } = {}) {
+export async function uploadFile(onehealthId, file, { file_type, title, notes, taken_at } = {}) {
   const { id, error: idError } = validatePatientId(onehealthId);
   if (idError) return { data: null, error: idError };
 
@@ -359,7 +360,7 @@ export async function uploadFile(onehealthId, file, { file_type, title, notes } 
         notes: notes?.trim() || null,
         storage_path: storagePath,
         mime_type: file.type || 'application/octet-stream',
-        taken_at: new Date().toISOString(),
+        taken_at: taken_at || new Date().toISOString(),
       })
       .select()
       .single();

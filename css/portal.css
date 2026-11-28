@@ -2316,3 +2316,195 @@
     border: 2px solid #0f172a;
   }
 }
+
+/* ==========================================================================
+   Lab Technician Portal
+   ========================================================================== */
+
+.lab-portal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lab-patient-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+}
+
+.lab-patient-confirm.is-confirmed {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.lab-patient-confirm.is-error {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.lab-confirmed-name {
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.lab-workspace-card.is-locked .lab-fieldset {
+  opacity: 0.55;
+}
+
+.lab-lock-notice {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.lab-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 560px) {
+  .lab-tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.lab-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.lab-rows-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.lab-entry-row {
+  padding: var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.lab-entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .lab-entry-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .lab-entry-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.lab-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lab-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.lab-progress-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.lab-progress-fill {
+  width: 45%;
+  height: 100%;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  animation: lab-indeterminate 1.1s infinite ease-in-out;
+}
+
+@keyframes lab-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+.lab-progress-text {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary-active);
+}
+
+.lab-ecg-ok {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.lab-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lab-recent-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.lab-recent-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lab-recent-title {
+  font-size: 1rem;
+}
+
+.lab-recent-date {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
