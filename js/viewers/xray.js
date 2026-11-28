@@ -222,15 +222,17 @@ export function initXrayViewer(containerEl, files) {
     const thumbPlaceholder = el('span', { class: 'xray-thumb-placeholder' }, label);
 
     if (file.storage_path) {
-      getSignedUrl(file.storage_path).then(({ data }) => {
-        if (destroyed || !data) return;
-        urlCache.set(file.storage_path, data);
-        thumbImg.src = data;
-        thumbImg.onload = () => {
-          thumbImg.hidden = false;
-          thumbPlaceholder.hidden = true;
-        };
-      });
+      getSignedUrl(file.storage_path)
+        .then(({ data }) => {
+          if (destroyed || !data) return;
+          urlCache.set(file.storage_path, data);
+          thumbImg.src = data;
+          thumbImg.onload = () => {
+            thumbImg.hidden = false;
+            thumbPlaceholder.hidden = true;
+          };
+        })
+        .catch(() => {});
     }
 
     return el(

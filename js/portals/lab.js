@@ -282,12 +282,16 @@ export function initLabPortal() {
     });
   }
 
+  let labRowSeq = 0;
+
   function createLabRow() {
-    const catSelect = el('select', { class: 'select', required: true }, [
+    const rowUid = `lab-row-${++labRowSeq}`;
+    const catSelect = el('select', { id: `${rowUid}-cat`, class: 'select', required: true }, [
       el('option', { value: 'blood' }, 'Blood Panel'),
       el('option', { value: 'vitals' }, 'Vitals'),
     ]);
     const testInput = el('input', {
+      id: `${rowUid}-test`,
       class: 'input',
       type: 'text',
       list: 'lab-test-suggestions',
@@ -295,6 +299,7 @@ export function initLabPortal() {
       required: true,
     });
     const valueInput = el('input', {
+      id: `${rowUid}-value`,
       class: 'input',
       type: 'number',
       step: 'any',
@@ -302,23 +307,27 @@ export function initLabPortal() {
       required: true,
     });
     const unitInput = el('input', {
+      id: `${rowUid}-unit`,
       class: 'input',
       type: 'text',
       placeholder: 'e.g. g/dL',
     });
     const refLowInput = el('input', {
+      id: `${rowUid}-low`,
       class: 'input',
       type: 'number',
       step: 'any',
       placeholder: 'Low',
     });
     const refHighInput = el('input', {
+      id: `${rowUid}-high`,
       class: 'input',
       type: 'number',
       step: 'any',
       placeholder: 'High',
     });
     const dateInput = el('input', {
+      id: `${rowUid}-date`,
       class: 'input',
       type: 'date',
       value: todayIsoDate(),
@@ -359,13 +368,13 @@ export function initLabPortal() {
         removeBtn,
       ]),
       el('div', { class: 'lab-entry-grid' }, [
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Category *'), catSelect]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Test Name *'), testInput]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Value *'), valueInput]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Unit'), unitInput]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Ref Low'), refLowInput]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Ref High'), refHighInput]),
-        el('div', { class: 'form-group' }, [el('label', { class: 'label' }, 'Date'), dateInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-cat` }, 'Category *'), catSelect]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-test` }, 'Test Name *'), testInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-value` }, 'Value *'), valueInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-unit` }, 'Unit'), unitInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-low` }, 'Ref Low'), refLowInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-high` }, 'Ref High'), refHighInput]),
+        el('div', { class: 'form-group' }, [el('label', { class: 'label', for: `${rowUid}-date` }, 'Date'), dateInput]),
       ]),
     ]);
 
@@ -466,7 +475,15 @@ export function initLabPortal() {
       ecgTitleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
     }
 
-    const text = await file.text();
+    let text = '';
+    try {
+      text = await file.text();
+    } catch {
+      ecgPreviewInfo.className = 'input-error';
+      ecgPreviewInfo.textContent = 'Could not read the selected file.';
+      toast('Could not read the selected ECG file.', 'error');
+      return;
+    }
     const { samples, error } = parseEcgText(text);
     if (error) {
       ecgPreviewInfo.className = 'input-error';
@@ -794,7 +811,14 @@ export function initLabPortal() {
     }
 
     if (parsedEcgSamples.length === 0) {
-      const { samples, error: parseErr } = parseEcgText(await file.text());
+      let text = '';
+      try {
+        text = await file.text();
+      } catch {
+        toast('Could not read the selected ECG file.', 'error');
+        return;
+      }
+      const { samples, error: parseErr } = parseEcgText(text);
       if (parseErr) {
         toast(parseErr, 'error');
         return;

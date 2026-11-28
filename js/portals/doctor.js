@@ -111,19 +111,24 @@ function saveRecentId(id) {
   return next;
 }
 
+let medicineRowSeq = 0;
+
 /**
  * Create one dynamic medicine row for the Prescription Writer.
  * @param {() => void} onRemove
  * @returns {{ rowEl: HTMLElement, readValue: () => object, setFocus: () => void }}
  */
 function createMedicineRow(onRemove) {
+  const rowUid = `rx-med-${++medicineRowSeq}`;
   const nameInput = el('input', {
+    id: `${rowUid}-name`,
     class: 'input',
     type: 'text',
     placeholder: 'e.g. Amoxicillin',
     required: true,
   });
   const dosageInput = el('input', {
+    id: `${rowUid}-dosage`,
     class: 'input',
     type: 'text',
     placeholder: 'e.g. 500 mg',
@@ -131,6 +136,7 @@ function createMedicineRow(onRemove) {
   });
 
   const morningInput = el('input', {
+    id: `${rowUid}-morning`,
     class: 'input rx-dose-input',
     type: 'number',
     min: '0',
@@ -140,6 +146,7 @@ function createMedicineRow(onRemove) {
     'aria-label': 'Morning dose',
   });
   const noonInput = el('input', {
+    id: `${rowUid}-noon`,
     class: 'input rx-dose-input',
     type: 'number',
     min: '0',
@@ -149,6 +156,7 @@ function createMedicineRow(onRemove) {
     'aria-label': 'Noon dose',
   });
   const nightInput = el('input', {
+    id: `${rowUid}-night`,
     class: 'input rx-dose-input',
     type: 'number',
     min: '0',
@@ -171,12 +179,13 @@ function createMedicineRow(onRemove) {
 
   const whenSelect = el(
     'select',
-    { class: 'select' },
+    { id: `${rowUid}-when`, class: 'select' },
     WHEN_TO_TAKE_OPTIONS.map((opt) => el('option', { value: opt }, opt))
   );
   whenSelect.value = 'After meals';
 
   const durationInput = el('input', {
+    id: `${rowUid}-duration`,
     class: 'input',
     type: 'number',
     min: '1',
@@ -186,6 +195,7 @@ function createMedicineRow(onRemove) {
   });
 
   const instructionsInput = el('input', {
+    id: `${rowUid}-instructions`,
     class: 'input',
     type: 'text',
     placeholder: 'Optional instructions (e.g. finish full course)',
@@ -208,11 +218,11 @@ function createMedicineRow(onRemove) {
     ]),
     el('div', { class: 'form-row' }, [
       el('div', { class: 'form-group' }, [
-        el('label', { class: 'label' }, 'Medicine Name *'),
+        el('label', { class: 'label', for: `${rowUid}-name` }, 'Medicine Name *'),
         nameInput,
       ]),
       el('div', { class: 'form-group' }, [
-        el('label', { class: 'label' }, 'Dosage *'),
+        el('label', { class: 'label', for: `${rowUid}-dosage` }, 'Dosage *'),
         dosageInput,
       ]),
     ]),
@@ -229,16 +239,16 @@ function createMedicineRow(onRemove) {
     ]),
     el('div', { class: 'form-row' }, [
       el('div', { class: 'form-group' }, [
-        el('label', { class: 'label' }, 'When to take'),
+        el('label', { class: 'label', for: `${rowUid}-when` }, 'When to take'),
         whenSelect,
       ]),
       el('div', { class: 'form-group' }, [
-        el('label', { class: 'label' }, 'Duration (days)'),
+        el('label', { class: 'label', for: `${rowUid}-duration` }, 'Duration (days)'),
         durationInput,
       ]),
     ]),
     el('div', { class: 'form-group' }, [
-      el('label', { class: 'label' }, 'Instructions'),
+      el('label', { class: 'label', for: `${rowUid}-instructions` }, 'Instructions'),
       instructionsInput,
     ]),
   ]);
@@ -492,11 +502,19 @@ export function initDoctorPortal() {
   );
 
   let activePatient = null;
+  let activeSearchSeq = 0;
   let timelineState = { loading: false, error: null, data: [], filter: 'all' };
   let rxState = { loading: false, error: null, data: null };
   let filesState = { loading: false, error: null, data: [] };
   let labsState = { loading: false, error: null, data: [] };
   let activeTab = 'timeline';
+
+  function clearPatientCache() {
+    timelineState = { loading: false, error: null, data: [], filter: 'all' };
+    rxState = { loading: false, error: null, data: null };
+    filesState = { loading: false, error: null, data: [] };
+    labsState = { loading: false, error: null, data: [] };
+  }
 
   function renderInitialEmpty() {
     resultsArea.replaceChildren(
@@ -700,13 +718,14 @@ export function initDoctorPortal() {
     initEcgViewer(ecgRoot, filesState.data);
   }
 
-  async function refreshFiles() {
+  async function refreshFiles(seq = activeSearchSeq) {
     if (!activePatient) return;
     filesState = { loading: true, error: null, data: [] };
     const panel = document.getElementById('scans-tab');
     if (panel) renderScansTabBody(panel);
 
     const { data, error } = await getFiles(activePatient.onehealth_id);
+    if (seq !== activeSearchSeq) return;
     filesState = {
       loading: false,
       error,
@@ -759,13 +778,14 @@ export function initDoctorPortal() {
     initVitalsViewer(labsRoot, labsState.data);
   }
 
-  async function refreshLabs() {
+  async function refreshLabs(seq = activeSearchSeq) {
     if (!activePatient) return;
     labsState = { loading: true, error: null, data: [] };
     const panel = document.getElementById('labs-tab');
     if (panel) renderLabsTabBody(panel);
 
     const { data, error } = await getLabResults(activePatient.onehealth_id);
+    if (seq !== activeSearchSeq) return;
     labsState = {
       loading: false,
       error,
@@ -775,13 +795,14 @@ export function initDoctorPortal() {
     if (updatedPanel) renderLabsTabBody(updatedPanel);
   }
 
-  async function refreshTimeline() {
+  async function refreshTimeline(seq = activeSearchSeq) {
     if (!activePatient) return;
     timelineState = { ...timelineState, loading: true, error: null };
     const panel = document.getElementById('panel-timeline');
     if (panel) renderTimelineTabBody(panel);
 
     const { data, error } = await getTimeline(activePatient.onehealth_id);
+    if (seq !== activeSearchSeq) return;
     timelineState = {
       ...timelineState,
       loading: false,
@@ -792,13 +813,14 @@ export function initDoctorPortal() {
     if (updatedPanel) renderTimelineTabBody(updatedPanel);
   }
 
-  async function refreshPrescription() {
+  async function refreshPrescription(seq = activeSearchSeq) {
     if (!activePatient) return;
     rxState = { loading: true, error: null, data: null };
     const panel = document.getElementById('panel-prescription');
     if (panel) renderPrescriptionTabBody(panel);
 
     const { data, error } = await getActivePrescription(activePatient.onehealth_id);
+    if (seq !== activeSearchSeq) return;
     rxState = {
       loading: false,
       error,
@@ -917,8 +939,11 @@ export function initDoctorPortal() {
   async function lookupPatient(rawId) {
     const normalized = String(rawId || '').trim().toLowerCase();
     searchInput.value = normalized;
+    const seq = ++activeSearchSeq;
+    clearPatientCache();
 
     if (!ONEHEALTH_ID_REGEX.test(normalized)) {
+      activePatient = null;
       const msg = 'Invalid OneHealth ID. Please enter m- or f- followed by 6 digits (e.g. m-132453).';
       toast(msg, 'error');
       resultsArea.replaceChildren(
@@ -948,6 +973,7 @@ export function initDoctorPortal() {
     );
 
     const { data: patient, error } = await getPatientById(normalized);
+    if (seq !== activeSearchSeq) return;
     setLoading(searchBtn, false);
 
     if (error || !patient) {
@@ -987,10 +1013,10 @@ export function initDoctorPortal() {
     renderPatientWorkspace(patient);
 
     await Promise.all([
-      refreshTimeline(),
-      refreshPrescription(),
-      refreshFiles(),
-      refreshLabs(),
+      refreshTimeline(seq),
+      refreshPrescription(seq),
+      refreshFiles(seq),
+      refreshLabs(seq),
     ]);
   }
 
