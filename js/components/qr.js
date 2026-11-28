@@ -53,7 +53,7 @@ function drawQrOnContext(ctx, qr, x, y, size) {
  * @param {string} text
  * @param {number} [size=180]
  */
-function drawQrCanvas(canvas, text, size = 180) {
+export function drawQrCanvas(canvas, text, size = 180) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = size * dpr;
   canvas.height = size * dpr;
@@ -178,9 +178,18 @@ function downloadHealthCardPng(patient) {
  * Render the "My Health Card" section with printable ID card, QR canvas,
  * "Download as image", and "Print card" buttons.
  * @param {object} patient
+ * @param {object} [options]
+ * @param {Record<string, string>} [options.labels]
  * @returns {HTMLElement}
  */
-export function renderHealthCard(patient) {
+export function renderHealthCard(patient, options = {}) {
+  const labels = {
+    heading: 'My Health Card',
+    showAtClinic: 'Show at clinic',
+    download: 'Download as image',
+    print: 'Print card',
+    ...(options.labels || {}),
+  };
   const idText = patient?.onehealth_id || '';
   const qrCanvas = el('canvas', {
     class: 'health-card-qr-canvas',
@@ -211,7 +220,7 @@ export function renderHealthCard(patient) {
         }
       },
     },
-    'Download as image'
+    labels.download
   );
 
   const printBtn = el(
@@ -221,13 +230,13 @@ export function renderHealthCard(patient) {
       class: 'btn btn-outline btn-lg-tap',
       onClick: () => window.print(),
     },
-    'Print card'
+    labels.print
   );
 
   return el('section', { class: 'card health-card-section', 'aria-labelledby': 'health-card-heading' }, [
     el('div', { class: 'card-header no-print' }, [
-      el('h2', { id: 'health-card-heading', class: 'card-title' }, 'My Health Card'),
-      el('span', { class: 'badge badge-primary' }, 'Show at clinic'),
+      el('h2', { id: 'health-card-heading', class: 'card-title' }, labels.heading),
+      el('span', { class: 'badge badge-primary' }, labels.showAtClinic),
     ]),
 
     el('article', { id: 'printable-health-card', class: 'health-card' }, [
