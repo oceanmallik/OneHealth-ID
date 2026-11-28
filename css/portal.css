@@ -1491,3 +1491,209 @@
   color: var(--color-text-inverse);
   border-color: var(--color-primary);
 }
+
+/* ==========================================================================
+   Heart Angiogram Video Player
+   ========================================================================== */
+
+.scans-subsection--spaced {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.angio-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.angio-video-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.angio-list-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  cursor: pointer;
+  text-align: left;
+}
+
+.angio-list-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.angio-list-btn.is-active,
+.angio-list-btn[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.angio-list-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.angio-list-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.angio-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.angio-stage-wrap.is-fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  padding: var(--space-4);
+  background-color: #0b1120;
+  color: #f8fafc;
+}
+
+.angio-stage-wrap.is-fullscreen .angio-meta-title,
+.angio-stage-wrap.is-fullscreen .angio-time-readout,
+.angio-stage-wrap.is-fullscreen .xray-slider-label {
+  color: #f8fafc;
+}
+
+.angio-stage-wrap.is-fullscreen .angio-meta-date,
+.angio-stage-wrap.is-fullscreen .angio-meta-notes,
+.angio-stage-wrap.is-fullscreen .angio-shortcut-hint {
+  color: #cbd5e1;
+}
+
+.angio-stage-wrap.is-fullscreen .angio-viewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.angio-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.angio-meta-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.angio-meta-date {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.angio-meta-notes {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.angio-viewport {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: var(--radius-md);
+  background-color: #020617;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .angio-viewport {
+    height: 440px;
+  }
+}
+
+.angio-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.angio-video {
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center center;
+  will-change: transform, filter;
+  pointer-events: none;
+}
+
+.angio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.angio-scrub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.angio-scrub {
+  flex: 1;
+  min-width: 180px;
+  accent-color: var(--color-primary);
+  min-height: 28px;
+}
+
+.angio-time-readout {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.angio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.angio-btn-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.angio-btn-cluster .btn[aria-pressed="true"] {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}
+
+.angio-shortcut-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
