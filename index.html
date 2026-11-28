@@ -3,22 +3,332 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OneHealth ID</title>
+  <title>OneHealth ID — Sign In</title>
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="container navbar-inner">
-      <a class="navbar-brand" href="./index.html">OneHealth ID</a>
+      <a class="navbar-brand" href="/index.html">OneHealth ID</a>
+      <span class="badge badge-primary">Lifetime Medical Record</span>
     </div>
   </header>
 
-  <main class="container container-narrow mt-4">
-    <section class="card">
-      <h1 class="card-title">OneHealth ID — Scaffold</h1>
-      <p class="text-muted mt-4">Login, signup, and role redirect placeholder.</p>
+  <main class="container container-narrow auth-page">
+    <div id="session-check" class="card session-status">
+      Checking your session...
+    </div>
+
+    <section id="auth-card" class="card" hidden>
+      <div class="auth-header">
+        <h1>Welcome to OneHealth ID</h1>
+        <p class="auth-subtitle">Access your lifelong medical timeline or care portal.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Authentication options">
+        <button
+          id="tab-login"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-login"
+        >
+          Log In
+        </button>
+        <button
+          id="tab-signup"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-signup"
+        >
+          Sign Up
+        </button>
+      </div>
+
+      <!-- Login Panel -->
+      <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <form id="login-form">
+          <div class="form-group">
+            <label class="label" for="login-email">Email</label>
+            <input
+              id="login-email"
+              class="input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="login-password">Password</label>
+            <input
+              id="login-password"
+              class="input"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <button id="login-submit" class="btn btn-primary btn-block" type="submit">
+            Log In
+          </button>
+        </form>
+      </div>
+
+      <!-- Sign Up Panel -->
+      <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
+        <form id="signup-form">
+          <div class="form-group">
+            <label class="label" for="signup-name">Full Name</label>
+            <input
+              id="signup-name"
+              class="input"
+              type="text"
+              name="full_name"
+              autocomplete="name"
+              placeholder="e.g. Ayesha Rahman"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="signup-email">Email</label>
+            <input
+              id="signup-email"
+              class="input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="signup-password">Password</label>
+            <input
+              id="signup-password"
+              class="input"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              minlength="6"
+              placeholder="At least 6 characters"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="signup-role">Role</label>
+            <select id="signup-role" class="select" name="role" required>
+              <option value="patient">Patient</option>
+              <option value="doctor">Doctor</option>
+              <option value="pharmacist">Pharmacist</option>
+              <option value="lab">Lab Technician</option>
+            </select>
+          </div>
+
+          <div id="patient-fields" class="patient-fields">
+            <p class="patient-fields-title">Patient Details (for your OneHealth ID)</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="label" for="signup-sex">Sex</label>
+                <select id="signup-sex" class="select" name="sex" required>
+                  <option value="">Select...</option>
+                  <option value="m">Male (m)</option>
+                  <option value="f">Female (f)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="label" for="signup-dob">Date of Birth</label>
+                <input
+                  id="signup-dob"
+                  class="input"
+                  type="date"
+                  name="date_of_birth"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="label" for="signup-phone">Phone</label>
+                <input
+                  id="signup-phone"
+                  class="input"
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  placeholder="+880 1XXX-XXXXXX"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="label" for="signup-blood">Blood Group (Optional)</label>
+                <select id="signup-blood" class="select" name="blood_group">
+                  <option value="">Unknown / Skip</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button id="signup-submit" class="btn btn-primary btn-block" type="submit">
+            Create Account
+          </button>
+        </form>
+      </div>
     </section>
   </main>
+
+  <script type="module">
+    import {
+      signIn,
+      signUp,
+      getSession,
+      getMyProfile,
+      getPortalPath,
+      friendlyAuthError,
+    } from './js/auth.js';
+    import { toast, setLoading } from './js/ui.js';
+
+    const sessionCheckEl = document.getElementById('session-check');
+    const authCardEl = document.getElementById('auth-card');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const panelLogin = document.getElementById('panel-login');
+    const panelSignup = document.getElementById('panel-signup');
+
+    const loginForm = document.getElementById('login-form');
+    const loginBtn = document.getElementById('login-submit');
+    const signupForm = document.getElementById('signup-form');
+    const signupBtn = document.getElementById('signup-submit');
+
+    const roleSelect = document.getElementById('signup-role');
+    const patientFields = document.getElementById('patient-fields');
+    const sexInput = document.getElementById('signup-sex');
+    const dobInput = document.getElementById('signup-dob');
+    const phoneInput = document.getElementById('signup-phone');
+
+    // Prevent future birth dates in date picker
+    dobInput.max = new Date().toISOString().split('T')[0];
+
+    function setActiveTab(mode) {
+      const isLogin = mode === 'login';
+      tabLogin.setAttribute('aria-selected', String(isLogin));
+      tabSignup.setAttribute('aria-selected', String(!isLogin));
+      panelLogin.hidden = !isLogin;
+      panelSignup.hidden = isLogin;
+    }
+
+    function syncPatientFields() {
+      const isPatient = roleSelect.value === 'patient';
+      patientFields.hidden = !isPatient;
+      sexInput.required = isPatient;
+      dobInput.required = isPatient;
+      phoneInput.required = isPatient;
+    }
+
+    async function redirectByProfile(fallbackRole) {
+      const profile = await getMyProfile();
+      const role = profile?.role || fallbackRole;
+      if (!role) {
+        throw new Error('Account profile was not found. Please contact support.');
+      }
+      window.location.replace(getPortalPath(role));
+    }
+
+    // Check existing session on load
+    (async () => {
+      try {
+        const session = await getSession();
+        if (session) {
+          const profile = await getMyProfile();
+          if (profile?.role) {
+            window.location.replace(getPortalPath(profile.role));
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Session check error:', err);
+      }
+      sessionCheckEl.hidden = true;
+      authCardEl.hidden = false;
+    })();
+
+    tabLogin.addEventListener('click', () => setActiveTab('login'));
+    tabSignup.addEventListener('click', () => setActiveTab('signup'));
+    roleSelect.addEventListener('change', syncPatientFields);
+    syncPatientFields();
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(loginForm);
+      const email = String(formData.get('email') || '');
+      const password = String(formData.get('password') || '');
+
+      setLoading(loginBtn, true, 'Logging in...');
+      try {
+        const { user } = await signIn(email, password);
+        await redirectByProfile(user?.user_metadata?.role);
+      } catch (err) {
+        toast(friendlyAuthError(err), 'error');
+        setLoading(loginBtn, false);
+      }
+    });
+
+    signupForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(signupForm);
+      const role = String(formData.get('role') || 'patient');
+      const email = String(formData.get('email') || '');
+      const password = String(formData.get('password') || '');
+
+      setLoading(signupBtn, true, 'Creating account...');
+      try {
+        const data = await signUp(email, password, {
+          role,
+          full_name: String(formData.get('full_name') || ''),
+          sex: String(formData.get('sex') || ''),
+          date_of_birth: String(formData.get('date_of_birth') || ''),
+          phone: String(formData.get('phone') || ''),
+          blood_group: String(formData.get('blood_group') || ''),
+        });
+
+        if (data?.session) {
+          toast('Account created! Redirecting to your portal...', 'success');
+          await redirectByProfile(role);
+        } else {
+          toast('Account created! Please check your email to confirm, then log in.', 'info', 6000);
+          document.getElementById('login-email').value = email;
+          setActiveTab('login');
+          setLoading(signupBtn, false);
+        }
+      } catch (err) {
+        toast(friendlyAuthError(err), 'error');
+        setLoading(signupBtn, false);
+      }
+    });
+  </script>
 </body>
 </html>

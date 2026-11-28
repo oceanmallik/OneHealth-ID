@@ -10,16 +10,27 @@
 <body>
   <header class="navbar">
     <div class="container navbar-inner">
-      <a class="navbar-brand" href="./index.html">OneHealth ID</a>
-      <span class="badge badge-info">Doctor</span>
+      <a class="navbar-brand" href="/doctor.html">OneHealth ID</a>
+      <div class="navbar-actions">
+        <span id="nav-user-name" class="nav-user"></span>
+        <span class="badge badge-info">Doctor</span>
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      </div>
     </div>
   </header>
 
-  <main class="container mt-4">
+  <main id="portal-main" class="container mt-4" hidden>
     <section class="card">
-      <h1 class="card-title">Doctor Portal — Scaffold</h1>
-      <p class="text-muted mt-4">Portal not built yet.</p>
+      <h1 class="card-title">Doctor Portal</h1>
+      <p class="text-muted mt-4">Doctor portal coming soon.</p>
     </section>
   </main>
+
+  <script type="module">
+    import { requireRole, initPortalNav } from './js/auth.js';
+
+    const profile = await requireRole('doctor');
+    if (profile) initPortalNav(profile);
+  </script>
 </body>
 </html>

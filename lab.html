@@ -3,23 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lab Portal — OneHealth ID</title>
+  <title>Lab Technician Portal — OneHealth ID</title>
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="container navbar-inner">
-      <a class="navbar-brand" href="./index.html">OneHealth ID</a>
-      <span class="badge badge-warning">Lab</span>
+      <a class="navbar-brand" href="/lab.html">OneHealth ID</a>
+      <div class="navbar-actions">
+        <span id="nav-user-name" class="nav-user"></span>
+        <span class="badge badge-warning">Lab Technician</span>
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      </div>
     </div>
   </header>
 
-  <main class="container mt-4">
+  <main id="portal-main" class="container mt-4" hidden>
     <section class="card">
-      <h1 class="card-title">Lab Portal — Scaffold</h1>
-      <p class="text-muted mt-4">Portal not built yet.</p>
+      <h1 class="card-title">Lab Technician Portal</h1>
+      <p class="text-muted mt-4">Lab Technician portal coming soon.</p>
     </section>
   </main>
+
+  <script type="module">
+    import { requireRole, initPortalNav } from './js/auth.js';
+
+    const profile = await requireRole('lab');
+    if (profile) initPortalNav(profile);
+  </script>
 </body>
 </html>

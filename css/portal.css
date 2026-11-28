@@ -1,1 +1,100 @@
-/* Portal-specific layout and component styles (placeholder). */
+/* ==========================================================================
+   OneHealth ID — Portal & Auth Layout Styles
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.auth-page {
+  padding-block: var(--space-8);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+
+.auth-subtitle {
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+  color: var(--color-text-muted);
+}
+
+/* Accessible Login / Sign Up Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-5);
+}
+
+.tab-btn {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tab-btn:hover {
+  color: var(--color-text);
+}
+
+.tab-btn[aria-selected="true"] {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive two-column form rows */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-4);
+}
+
+@media (min-width: 520px) {
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.patient-fields {
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  background-color: var(--color-primary-soft);
+  border: 1px solid #b6dfe7;
+  border-radius: var(--radius-md);
+}
+
+.patient-fields-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-primary-active);
+}
+
+.patient-fields .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.nav-user {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.session-status {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+}
