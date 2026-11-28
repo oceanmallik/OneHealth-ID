@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./css/portal.css" />
 </head>
 <body>
-  <header class="navbar">
+  <header class="navbar no-print">
     <div class="container navbar-inner">
       <a class="navbar-brand" href="/patient.html">OneHealth ID</a>
       <div class="navbar-actions">
@@ -19,18 +19,17 @@
     </div>
   </header>
 
-  <main id="portal-main" class="container mt-4" hidden>
-    <section class="card">
-      <h1 class="card-title">Patient Portal</h1>
-      <p class="text-muted mt-4">Patient portal coming soon.</p>
-    </section>
-  </main>
+  <main id="portal-main" class="container portal-container" hidden></main>
 
   <script type="module">
     import { requireRole, initPortalNav } from './js/auth.js';
+    import { initPatientPortal } from './js/portals/patient.js';
 
     const profile = await requireRole('patient');
-    if (profile) initPortalNav(profile);
+    if (profile) {
+      initPortalNav(profile);
+      await initPatientPortal();
+    }
   </script>
 </body>
 </html>

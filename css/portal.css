@@ -1,10 +1,35 @@
 /* ==========================================================================
-   OneHealth ID — Portal & Auth Layout Styles
+   OneHealth ID — Portal, Auth, Components & Print Styles
+   Mobile-first (360px+), big text, large tap targets, high contrast.
    ========================================================================== */
 
 [hidden] {
   display: none !important;
 }
+
+.portal-container {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-10);
+}
+
+.patient-portal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.portal-slot {
+  display: block;
+}
+
+.btn-lg-tap {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-5);
+  font-size: 1.0625rem;
+}
+
+/* Auth Page & Tabs
+   ========================================================================== */
 
 .auth-page {
   padding-block: var(--space-8);
@@ -21,7 +46,6 @@
   color: var(--color-text-muted);
 }
 
-/* Accessible Login / Sign Up Tabs */
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -55,7 +79,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Responsive two-column form rows */
 .form-row {
   display: grid;
   grid-template-columns: 1fr;
@@ -97,4 +120,681 @@
   text-align: center;
   padding: var(--space-8) var(--space-4);
   color: var(--color-text-muted);
+}
+
+/* Loading / Empty / Error States
+   ========================================================================== */
+
+.state-message {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.state-message--error {
+  color: var(--color-danger);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.skeleton-block {
+  height: 76px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--color-surface-muted) 25%, #f8fbfd 50%, var(--color-surface-muted) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s infinite linear;
+  margin-bottom: var(--space-3);
+}
+
+.skeleton-block--short {
+  height: 44px;
+  width: 72%;
+  margin-bottom: 0;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 1. Patient Hero Header
+   ========================================================================== */
+
+.patient-hero {
+  background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+  border-color: #9dd4df;
+}
+
+.patient-hero-kicker {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+}
+
+.patient-hero-name {
+  margin: 0 0 var(--space-4);
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.patient-id-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+}
+
+.patient-id-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.patient-id-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.patient-id-value {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--color-primary-active);
+  line-height: 1.15;
+}
+
+.patient-copy-btn {
+  min-height: 48px;
+  min-width: 112px;
+  font-size: 1.0625rem;
+}
+
+/* 2. Active Prescription Card (Prominent at Top)
+   ========================================================================== */
+
+.rx-card--active {
+  border: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-md);
+  background-color: var(--color-surface);
+}
+
+.rx-card-header {
+  align-items: flex-start;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rx-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.rx-heading {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.rx-doctor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 520px) {
+  .rx-doctor-meta {
+    text-align: right;
+  }
+}
+
+.rx-doctor-name {
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.rx-diagnosis {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+  font-size: 1.0625rem;
+}
+
+.rx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rx-item {
+  padding: var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.rx-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.rx-med-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.rx-dosage {
+  font-size: 0.9375rem;
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Morning / Noon / Night 3-slot visual graphic */
+.rx-schedule {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.rx-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+
+.rx-slot--taken {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.rx-slot--empty {
+  border-style: dashed;
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.rx-slot-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rx-slot-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.rx-slot-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.rx-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.rx-pill--filled {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.rx-pill--empty {
+  background-color: transparent;
+  color: var(--color-text-muted);
+  border: 2px dashed var(--color-border-strong);
+}
+
+.rx-slot-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.rx-slot--taken .rx-slot-status {
+  color: var(--color-primary-active);
+}
+
+.rx-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.rx-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rx-item-instructions {
+  margin: var(--space-2) 0 0;
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+.rx-notes {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
+  font-size: 1rem;
+}
+
+/* 3. Printable My Health Card + QR
+   ========================================================================== */
+
+.health-card {
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.health-card-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.health-card-brand {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.health-card-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.health-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+@media (min-width: 560px) {
+  .health-card-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.health-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+.health-card-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.health-card-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.health-card-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.health-card-id {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-primary-active);
+}
+
+.health-card-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.health-card-value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.health-card-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  align-self: center;
+}
+
+.health-card-qr-canvas {
+  display: block;
+}
+
+.health-card-qr-caption {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.health-card-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 480px) {
+  .health-card-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 4. Vertical Medical Timeline
+   ========================================================================== */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.timeline-year-group {
+  position: relative;
+}
+
+.timeline-year-heading {
+  position: sticky;
+  top: 62px;
+  z-index: 10;
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-full);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-list {
+  list-style: none;
+  margin: 0 0 0 16px;
+  padding: 0 0 0 22px;
+  border-left: 3px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: var(--space-2);
+}
+
+.timeline-node {
+  position: absolute;
+  left: -40px;
+  top: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-icon-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.timeline-card {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.timeline-card--clickable {
+  cursor: pointer;
+}
+
+.timeline-card--clickable:hover {
+  border-color: var(--color-primary);
+}
+
+.timeline-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.timeline-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.timeline-date {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.timeline-title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.timeline-summary {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+/* Event Type Color Tones */
+.timeline-tone--visit { background-color: #e0f2fe; color: #075985; }
+.timeline-tone--diagnosis { background-color: #fef3c7; color: #92400e; }
+.timeline-tone--prescription { background-color: #e6f4f7; color: #064452; }
+.timeline-tone--lab { background-color: #ede9fe; color: #5b21b6; }
+.timeline-tone--vitals { background-color: #ffe4e6; color: #9f1239; }
+.timeline-tone--imaging { background-color: #cffafe; color: #155e75; }
+.timeline-tone--ecg { background-color: #fee2e2; color: #991b1b; }
+.timeline-tone--angiogram { background-color: #ffedd5; color: #9a3412; }
+.timeline-tone--surgery { background-color: #dcfce7; color: #166534; }
+.timeline-tone--note { background-color: #e2e8f0; color: #334155; }
+
+.timeline-item.timeline-tone--visit,
+.timeline-item.timeline-tone--diagnosis,
+.timeline-item.timeline-tone--prescription,
+.timeline-item.timeline-tone--lab,
+.timeline-item.timeline-tone--vitals,
+.timeline-item.timeline-tone--imaging,
+.timeline-item.timeline-tone--ecg,
+.timeline-item.timeline-tone--angiogram,
+.timeline-item.timeline-tone--surgery,
+.timeline-item.timeline-tone--note {
+  background-color: transparent;
+  color: inherit;
+}
+
+/* 5. My Reports List
+   ========================================================================== */
+
+.reports-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.report-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 560px) {
+  .report-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.report-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.report-date {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.report-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.report-notes {
+  margin: var(--space-1) 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.report-open-btn {
+  width: 100%;
+}
+
+@media (min-width: 560px) {
+  .report-open-btn {
+    width: auto;
+  }
+}
+
+/* Print Styles — Show ONLY the Printable Health Card
+   ========================================================================== */
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .no-print,
+  .toast-container {
+    display: none !important;
+  }
+
+  .portal-container {
+    padding: 0;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .health-card-section {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #printable-health-card {
+    max-width: 440px;
+    margin: 24px auto;
+    box-shadow: none;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
