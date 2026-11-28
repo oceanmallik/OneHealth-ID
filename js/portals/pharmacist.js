@@ -1,0 +1,3 @@
+/**
+ * Pharmacist portal controller (placeholder).
+ */

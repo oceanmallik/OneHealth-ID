@@ -1,0 +1,3 @@
+/**
+ * ECG waveform viewer (placeholder).
+ */

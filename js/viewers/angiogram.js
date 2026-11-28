@@ -1,0 +1,3 @@
+/**
+ * Angiogram viewer (placeholder).
+ */

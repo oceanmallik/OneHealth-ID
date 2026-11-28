@@ -1,0 +1,3 @@
+/**
+ * Doctor portal controller (placeholder).
+ */

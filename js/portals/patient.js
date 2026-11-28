@@ -1,0 +1,3 @@
+/**
+ * Patient portal controller (placeholder).
+ */
