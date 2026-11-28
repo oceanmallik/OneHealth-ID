@@ -96,11 +96,11 @@ function downloadHealthCardPng(patient) {
   roundRectPath(ctx, 0, 0, width, height, 28);
   ctx.fill();
 
-  // Top medical teal banner
+  // Top dark telemetry header banner on light card
   ctx.save();
   roundRectPath(ctx, 0, 0, width, height, 28);
   ctx.clip();
-  ctx.fillStyle = '#0b6e84';
+  ctx.fillStyle = '#0A0C0B';
   ctx.fillRect(0, 0, width, 108);
   ctx.restore();
 
@@ -111,11 +111,12 @@ function downloadHealthCardPng(patient) {
   ctx.stroke();
 
   // Header text
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#ECEFED';
+  ctx.font = 'bold 34px "Space Grotesk", system-ui, -apple-system, sans-serif';
   ctx.fillText('OneHealth ID', 40, 66);
 
-  ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#B6F23A';
+  ctx.font = '600 22px "JetBrains Mono", monospace';
   ctx.textAlign = 'right';
   ctx.fillText('HEALTH CARD', width - 40, 64);
   ctx.textAlign = 'left';
@@ -127,19 +128,19 @@ function downloadHealthCardPng(patient) {
   const emergency = patient.emergency_contact || patient.phone || 'Not listed';
 
   ctx.fillStyle = '#475569';
-  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+  ctx.font = '600 20px "JetBrains Mono", monospace';
   ctx.fillText('NAME', 40, 162);
 
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#0A0C0B';
+  ctx.font = 'bold 36px "Space Grotesk", system-ui, -apple-system, sans-serif';
   ctx.fillText(name.slice(0, 28), 40, 204);
 
   ctx.fillStyle = '#475569';
-  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+  ctx.font = '600 20px "JetBrains Mono", monospace';
   ctx.fillText('ONEHEALTH ID', 40, 264);
 
-  ctx.fillStyle = '#0b6e84';
-  ctx.font = 'bold 48px ui-monospace, monospace';
+  ctx.fillStyle = '#0A0C0B';
+  ctx.font = 'bold 48px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText(idText, 40, 318);
 
   ctx.fillStyle = '#475569';
@@ -233,9 +234,12 @@ export function renderHealthCard(patient, options = {}) {
     labels.print
   );
 
-  return el('section', { class: 'card health-card-section', 'aria-labelledby': 'health-card-heading' }, [
-    el('div', { class: 'card-header no-print' }, [
-      el('h2', { id: 'health-card-heading', class: 'card-title' }, labels.heading),
+  return el('section', { class: 'panel health-card-section', 'aria-labelledby': 'health-card-heading' }, [
+    el('div', { class: 'panel-header no-print' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'ID CARD'),
+        el('h2', { id: 'health-card-heading', class: 'panel-title mt-1' }, labels.heading),
+      ]),
       el('span', { class: 'badge badge-primary' }, labels.showAtClinic),
     ]),
 

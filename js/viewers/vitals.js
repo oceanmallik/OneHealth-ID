@@ -161,7 +161,7 @@ function buildSvgChart({
             y: yTop,
             width: plotW,
             height: bandH,
-            fill: s.bandColor || 'rgba(22, 163, 74, 0.12)',
+            fill: s.bandColor || 'rgba(182, 242, 58, 0.10)',
           })
         );
       }
@@ -173,7 +173,7 @@ function buildSvgChart({
             y1: yH,
             x2: pad.left + plotW,
             y2: yH,
-            stroke: 'rgba(22, 101, 52, 0.35)',
+            stroke: 'rgba(182, 242, 58, 0.35)',
             'stroke-dasharray': '4 3',
             'stroke-width': '1',
           })
@@ -187,7 +187,7 @@ function buildSvgChart({
             y1: yL,
             x2: pad.left + plotW,
             y2: yL,
-            stroke: 'rgba(22, 101, 52, 0.35)',
+            stroke: 'rgba(182, 242, 58, 0.35)',
             'stroke-dasharray': '4 3',
             'stroke-width': '1',
           })
@@ -206,7 +206,7 @@ function buildSvgChart({
         y1: y,
         x2: pad.left + plotW,
         y2: y,
-        stroke: '#e2e8f0',
+        stroke: '#1E2422',
         'stroke-width': '1',
       })
     );
@@ -231,7 +231,7 @@ function buildSvgChart({
       y1: pad.top + plotH,
       x2: pad.left + plotW,
       y2: pad.top + plotH,
-      stroke: '#cbd5e1',
+      stroke: '#2E3935',
       'stroke-width': '1',
     })
   );
@@ -270,7 +270,7 @@ function buildSvgChart({
       svg.appendChild(
         svgEl('polyline', {
           fill: 'none',
-          stroke: s.color || '#0b6e84',
+          stroke: s.color || '#B6F23A',
           'stroke-width': compact ? '2.2' : '2.5',
           'stroke-linejoin': 'round',
           'stroke-linecap': 'round',
@@ -281,7 +281,7 @@ function buildSvgChart({
     }
 
     for (const c of coords) {
-      const dotColor = c.status.outOfRange ? '#dc2626' : s.color || '#0b6e84';
+      const dotColor = c.status.outOfRange ? '#FF5A4F' : s.color || '#B6F23A';
       const dateStr = formatDate(c.pt.recorded_at) || 'Unknown date';
       const unitStr = c.pt.unit ? ` ${c.pt.unit}` : '';
       const tipText = `${s.name}: ${c.pt.numValue}${unitStr} (${c.status.label}) on ${dateStr}`;
@@ -293,7 +293,7 @@ function buildSvgChart({
           cy: c.y.toFixed(1),
           r: c.status.outOfRange ? (compact ? '4.5' : '5.5') : compact ? '3.5' : '4.5',
           fill: dotColor,
-          stroke: '#ffffff',
+          stroke: '#0A0C0B',
           'stroke-width': '1.75',
         },
         [svgEl('title', {}, [document.createTextNode(tipText)])]
@@ -456,7 +456,7 @@ export function initVitalsViewer(containerEl, results) {
     'button',
     {
       type: 'button',
-      class: 'tab-btn',
+      class: 'segmented-btn',
       'aria-pressed': String(activeCategory === 'blood'),
       onClick: () => switchCategory('blood'),
     },
@@ -466,7 +466,7 @@ export function initVitalsViewer(containerEl, results) {
     'button',
     {
       type: 'button',
-      class: 'tab-btn',
+      class: 'segmented-btn',
       'aria-pressed': String(activeCategory === 'vitals'),
       onClick: () => switchCategory('vitals'),
     },
@@ -475,7 +475,7 @@ export function initVitalsViewer(containerEl, results) {
 
   const toggleBar = el(
     'div',
-    { class: 'tabs vitals-toggle', role: 'group', 'aria-label': 'Result category' },
+    { class: 'segmented vitals-toggle', role: 'group', 'aria-label': 'Result category' },
     [bloodBtn, vitalsBtn]
   );
 
@@ -536,17 +536,17 @@ export function initVitalsViewer(containerEl, results) {
             points: sysPts,
             refLow: sysLast.numRefLow,
             refHigh: sysLast.numRefHigh,
-            color: '#0b6e84',
-            bandColor: 'rgba(22, 163, 74, 0.10)',
+            color: '#B6F23A',
+            bandColor: 'rgba(182, 242, 58, 0.10)',
           },
           {
             name: diaName,
             points: diaPts,
             refLow: diaLast.numRefLow,
             refHigh: diaLast.numRefHigh,
-            color: '#1d4ed8',
+            color: '#ECEFED',
             dashed: true,
-            bandColor: 'rgba(29, 78, 216, 0.07)',
+            bandColor: 'rgba(236, 239, 237, 0.05)',
           },
         ])
       );
@@ -564,7 +564,7 @@ export function initVitalsViewer(containerEl, results) {
             points: pts,
             refLow: last.numRefLow,
             refHigh: last.numRefHigh,
-            color: '#0b6e84',
+            color: '#B6F23A',
           },
         ])
       );
@@ -629,7 +629,7 @@ export function renderCompactTrend(targetEl, results, testName) {
           points: pts,
           refLow: latest.numRefLow,
           refHigh: latest.numRefHigh,
-          color: '#0b6e84',
+          color: '#B6F23A',
         },
       ],
       width: 240,

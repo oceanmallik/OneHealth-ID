@@ -137,10 +137,13 @@ export function initLabPortal() {
   const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary' }, 'Scan QR');
   const patientConfirmBox = el('div', { class: 'lab-patient-confirm', hidden: true });
 
-  const lookupCard = el('section', { class: 'card' }, [
-    el('div', { class: 'card-header' }, [
-      el('h1', { class: 'card-title' }, 'Step 1: Confirm Patient'),
-      el('span', { class: 'badge badge-warning' }, 'Required before upload'),
+  const lookupCard = el('section', { class: 'panel' }, [
+    el('div', { class: 'panel-header' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'STEP 01 / CONFIRM PATIENT'),
+        el('h1', { class: 'panel-title mt-1' }, 'Patient Verification'),
+      ]),
+      el('span', { class: 'badge badge-neutral' }, 'Required before upload'),
     ]),
     el('form', { class: 'doctor-search-form' }, [
       searchInput,
@@ -165,14 +168,14 @@ export function initLabPortal() {
   const tabButtons = {};
   const tabList = el(
     'div',
-    { class: 'lab-tabs', role: 'tablist', 'aria-label': 'Lab entry forms' },
+    { class: 'pill-tabs lab-pill-tabs', role: 'tablist', 'aria-label': 'Lab entry forms' },
     tabDefs.map((tab) => {
       const btn = el(
         'button',
         {
           id: `lab-tab-btn-${tab.id}`,
           type: 'button',
-          class: 'tab-btn',
+          class: 'pill-tab',
           role: 'tab',
           'aria-selected': String(tab.id === activeTab),
           onClick: () => switchTab(tab.id),
@@ -548,9 +551,12 @@ export function initLabPortal() {
   }
   switchTab(activeTab);
 
-  const workspaceCard = el('section', { class: 'card lab-workspace-card is-locked' }, [
-    el('div', { class: 'card-header' }, [
-      el('h2', { class: 'card-title' }, 'Step 2: Upload & Record Results'),
+  const workspaceCard = el('section', { class: 'panel lab-workspace-card is-locked' }, [
+    el('div', { class: 'panel-header' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'STEP 02 / UPLOAD & RECORD RESULTS'),
+        el('h2', { class: 'panel-title mt-1' }, 'Data Ingestion'),
+      ]),
     ]),
     lockNotice,
     tabList,
@@ -563,9 +569,12 @@ export function initLabPortal() {
   const recentListWrap = el('div', {}, [
     el('p', { class: 'state-message' }, 'Confirm a patient above to view recent uploads.'),
   ]);
-  const recentCard = el('section', { class: 'card' }, [
-    el('div', { class: 'card-header' }, [
-      el('h2', { class: 'card-title' }, 'Recent uploads for this patient'),
+  const recentCard = el('section', { class: 'panel' }, [
+    el('div', { class: 'panel-header' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'RECENT LOG'),
+        el('h2', { class: 'panel-title mt-1' }, 'Recent uploads for this patient'),
+      ]),
     ]),
     recentListWrap,
   ]);
@@ -637,20 +646,22 @@ export function initLabPortal() {
       el(
         'ul',
         { class: 'lab-recent-list' },
-        combined.map((item) =>
-          el('li', { class: 'lab-recent-item' }, [
-            el('div', { class: 'lab-recent-main' }, [
-              el('span', { class: `badge ${item.badgeClass}` }, item.kind),
-              el('strong', { class: 'lab-recent-title' }, item.title),
-              item.detail ? el('span', { class: 'text-muted' }, `— ${item.detail}`) : null,
+        combined.map((item) => {
+          const ts = formatDate(item.timestamp, { includeTime: true }) || 'Just now';
+          return el('li', {}, [
+            el('div', { class: 'row-link row-link--static' }, [
+              el('div', { class: 'row-link-body' }, [
+                el('span', { class: 'row-link-caption' }, `${item.kind} · ${ts}`),
+                el(
+                  'span',
+                  { class: 'row-link-title' },
+                  item.detail ? `${item.title} — ${item.detail}` : item.title
+                ),
+              ]),
+              el('span', { class: 'row-link-arrow', 'aria-hidden': 'true' }, '✓'),
             ]),
-            el(
-              'span',
-              { class: 'lab-recent-date' },
-              formatDate(item.timestamp, { includeTime: true }) || 'Just now'
-            ),
-          ])
-        )
+          ]);
+        })
       )
     );
   }
@@ -690,10 +701,16 @@ export function initLabPortal() {
     patientConfirmBox.hidden = false;
     patientConfirmBox.className = 'lab-patient-confirm is-confirmed';
     patientConfirmBox.replaceChildren(
-      el('span', { class: 'badge badge-success' }, 'Confirmed Patient'),
-      el('strong', { class: 'lab-confirmed-name' }, patient.full_name || 'Patient'),
-      el('span', { class: 'badge badge-primary' }, patient.onehealth_id),
-      patient.phone ? el('span', { class: 'text-muted' }, `Phone: ${patient.phone}`) : null
+      el('div', { class: 'callsign lab-confirm-callsign' }, [
+        el('div', { class: 'lab-confirm-left' }, [
+          el('span', { class: 'status-dot', 'aria-hidden': 'true' }),
+          el('strong', { class: 'callsign-code' }, patient.onehealth_id),
+        ]),
+        el('div', { class: 'lab-confirm-right' }, [
+          el('strong', { class: 'lab-confirmed-name' }, patient.full_name || 'Patient'),
+          patient.phone ? el('span', { class: 'text-muted' }, ` · ${patient.phone}`) : null,
+        ]),
+      ])
     );
     toast(`Confirmed: ${patient.full_name} (${patient.onehealth_id})`, 'success');
     await refreshRecentUploads();

@@ -4,17 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Patient Portal — OneHealth ID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
 </head>
-<body>
-  <header class="navbar no-print">
-    <div class="container navbar-inner">
-      <a class="navbar-brand" href="/patient.html">OneHealth ID</a>
-      <div class="navbar-actions">
+<body class="portal-patient">
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <a class="topbar-brand" href="/patient.html">
+        <span class="topbar-logo" aria-hidden="true">
+          <svg class="topbar-logo-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 8h3l2-5 4 10 2-5h3" />
+          </svg>
+        </span>
+        <span>OneHealth ID</span>
+      </a>
+
+      <div class="topbar-center topbar-center--desktop">
+        <div class="topbar-tabs">
+          <span class="topbar-tab is-active">Patient Record</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">ONLINE</span>
+        </div>
         <span id="nav-user-name" class="nav-user"></span>
         <span class="badge badge-primary">Patient</span>
-        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Logout</button>
       </div>
     </div>
   </header>

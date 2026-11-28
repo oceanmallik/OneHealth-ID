@@ -1,7 +1,7 @@
 /**
  * Critical Alerts Banner component for the Doctor Portal.
- * Highlights Blood Group, Allergies, and Chronic Conditions prominently.
- * Always displays the Allergies field (showing "No known allergies" when empty).
+ * Sticky dark red-tinted panel (the primary surface using --danger).
+ * Always renders Allergies (calm/muted when none) and Chronic Conditions.
  */
 import { el } from '../ui.js';
 
@@ -43,13 +43,14 @@ export function renderAlertBanner(patient) {
     },
     [
       el('div', { class: 'alert-banner-blood' }, [
-        el('span', { class: 'alert-banner-label' }, 'Blood Group'),
+        el('span', { class: 'label alert-banner-kicker' }, 'CRITICAL ALERTS'),
+        el('span', { class: 'label alert-banner-sublabel' }, 'Blood Group'),
         el('strong', { class: 'alert-banner-blood-value' }, bloodGroup),
       ]),
 
       el('div', { class: 'alert-banner-groups' }, [
         el('div', { class: 'alert-banner-group' }, [
-          el('span', { class: 'alert-banner-label' }, 'Allergies'),
+          el('span', { class: 'label' }, 'Allergies'),
           el(
             'div',
             { class: 'alert-banner-badges' },
@@ -60,7 +61,7 @@ export function renderAlertBanner(patient) {
         ]),
 
         el('div', { class: 'alert-banner-group' }, [
-          el('span', { class: 'alert-banner-label' }, 'Chronic Conditions'),
+          el('span', { class: 'label' }, 'Chronic Conditions'),
           el(
             'div',
             { class: 'alert-banner-badges' },

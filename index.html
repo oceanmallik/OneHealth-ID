@@ -4,201 +4,231 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OneHealth ID — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/portal.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a class="navbar-brand" href="/index.html">OneHealth ID</a>
-      <span class="badge badge-primary">Lifetime Medical Record</span>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <a class="topbar-brand" href="/index.html">
+        <span class="topbar-logo" aria-hidden="true">
+          <svg class="topbar-logo-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 8h3l2-5 4 10 2-5h3" />
+          </svg>
+        </span>
+        <span>OneHealth ID</span>
+      </a>
+
+      <div class="topbar-center">
+        <div class="topbar-tabs" aria-label="System portals">
+          <span class="topbar-tab is-active">Access Gateway</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">ONLINE</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="container container-narrow auth-page">
-    <div id="session-check" class="card session-status">
-      Checking your session...
+  <main class="container auth-page">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <span class="micro-label">ONEHEALTH TELEMETRY // LIFETIME RECORD</span>
+        <h1 class="hud-headline">Every patient. One ID. A lifetime of records.</h1>
+      </div>
+
+      <div id="session-check" class="panel session-status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="mt-4">Checking your session...</p>
+      </div>
+
+      <section id="auth-card" class="panel auth-panel" hidden>
+        <div class="auth-tabs-wrap">
+          <div class="pill-tabs" role="tablist" aria-label="Authentication options">
+            <button
+              id="tab-login"
+              class="pill-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-login"
+            >
+              Log In
+            </button>
+            <button
+              id="tab-signup"
+              class="pill-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-signup"
+            >
+              Sign Up
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Panel -->
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <form id="login-form">
+            <div class="form-group">
+              <label class="label" for="login-email">Email</label>
+              <input
+                id="login-email"
+                class="input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="login-password">Password</label>
+              <input
+                id="login-password"
+                class="input"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+
+            <button id="login-submit" class="btn btn-primary btn-block" type="submit">
+              Log In
+            </button>
+          </form>
+        </div>
+
+        <!-- Sign Up Panel -->
+        <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
+          <form id="signup-form">
+            <div class="form-group">
+              <label class="label" for="signup-name">Full Name</label>
+              <input
+                id="signup-name"
+                class="input"
+                type="text"
+                name="full_name"
+                autocomplete="name"
+                placeholder="e.g. Ayesha Rahman"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="signup-email">Email</label>
+              <input
+                id="signup-email"
+                class="input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="signup-password">Password</label>
+              <input
+                id="signup-password"
+                class="input"
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                minlength="6"
+                placeholder="At least 6 characters"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="signup-role">Role</label>
+              <select id="signup-role" class="select" name="role" required>
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="pharmacist">Pharmacist</option>
+                <option value="lab">Lab Technician</option>
+              </select>
+            </div>
+
+            <div id="patient-fields" class="patient-fields">
+              <p class="patient-fields-title">Patient Details (for your OneHealth ID)</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="label" for="signup-sex">Sex</label>
+                  <select id="signup-sex" class="select" name="sex" required>
+                    <option value="">Select...</option>
+                    <option value="m">Male (m)</option>
+                    <option value="f">Female (f)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="label" for="signup-dob">Date of Birth</label>
+                  <input
+                    id="signup-dob"
+                    class="input"
+                    type="date"
+                    name="date_of_birth"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="label" for="signup-phone">Phone</label>
+                  <input
+                    id="signup-phone"
+                    class="input"
+                    type="tel"
+                    name="phone"
+                    autocomplete="tel"
+                    placeholder="+880 1XXX-XXXXXX"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="label" for="signup-blood">Blood Group (Optional)</label>
+                  <select id="signup-blood" class="select" name="blood_group">
+                    <option value="">Unknown / Skip</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button id="signup-submit" class="btn btn-primary btn-block" type="submit">
+              Create Account
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
-
-    <section id="auth-card" class="card" hidden>
-      <div class="auth-header">
-        <h1>Welcome to OneHealth ID</h1>
-        <p class="auth-subtitle">Access your lifelong medical timeline or care portal.</p>
-      </div>
-
-      <div class="tabs" role="tablist" aria-label="Authentication options">
-        <button
-          id="tab-login"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="panel-login"
-        >
-          Log In
-        </button>
-        <button
-          id="tab-signup"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panel-signup"
-        >
-          Sign Up
-        </button>
-      </div>
-
-      <!-- Login Panel -->
-      <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
-        <form id="login-form">
-          <div class="form-group">
-            <label class="label" for="login-email">Email</label>
-            <input
-              id="login-email"
-              class="input"
-              type="email"
-              name="email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="login-password">Password</label>
-            <input
-              id="login-password"
-              class="input"
-              type="password"
-              name="password"
-              autocomplete="current-password"
-              placeholder="Enter your password"
-              required
-            />
-          </div>
-
-          <button id="login-submit" class="btn btn-primary btn-block" type="submit">
-            Log In
-          </button>
-        </form>
-      </div>
-
-      <!-- Sign Up Panel -->
-      <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
-        <form id="signup-form">
-          <div class="form-group">
-            <label class="label" for="signup-name">Full Name</label>
-            <input
-              id="signup-name"
-              class="input"
-              type="text"
-              name="full_name"
-              autocomplete="name"
-              placeholder="e.g. Ayesha Rahman"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="signup-email">Email</label>
-            <input
-              id="signup-email"
-              class="input"
-              type="email"
-              name="email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="signup-password">Password</label>
-            <input
-              id="signup-password"
-              class="input"
-              type="password"
-              name="password"
-              autocomplete="new-password"
-              minlength="6"
-              placeholder="At least 6 characters"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="signup-role">Role</label>
-            <select id="signup-role" class="select" name="role" required>
-              <option value="patient">Patient</option>
-              <option value="doctor">Doctor</option>
-              <option value="pharmacist">Pharmacist</option>
-              <option value="lab">Lab Technician</option>
-            </select>
-          </div>
-
-          <div id="patient-fields" class="patient-fields">
-            <p class="patient-fields-title">Patient Details (for your OneHealth ID)</p>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="label" for="signup-sex">Sex</label>
-                <select id="signup-sex" class="select" name="sex" required>
-                  <option value="">Select...</option>
-                  <option value="m">Male (m)</option>
-                  <option value="f">Female (f)</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="label" for="signup-dob">Date of Birth</label>
-                <input
-                  id="signup-dob"
-                  class="input"
-                  type="date"
-                  name="date_of_birth"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="label" for="signup-phone">Phone</label>
-                <input
-                  id="signup-phone"
-                  class="input"
-                  type="tel"
-                  name="phone"
-                  autocomplete="tel"
-                  placeholder="+880 1XXX-XXXXXX"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="label" for="signup-blood">Blood Group (Optional)</label>
-                <select id="signup-blood" class="select" name="blood_group">
-                  <option value="">Unknown / Skip</option>
-                  <option value="A+">A+</option>
-                  <option value="A-">A-</option>
-                  <option value="B+">B+</option>
-                  <option value="B-">B-</option>
-                  <option value="AB+">AB+</option>
-                  <option value="AB-">AB-</option>
-                  <option value="O+">O+</option>
-                  <option value="O-">O-</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <button id="signup-submit" class="btn btn-primary btn-block" type="submit">
-            Create Account
-          </button>
-        </form>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer no-print">

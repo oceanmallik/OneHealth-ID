@@ -135,47 +135,47 @@ function createMedicineRow(onRemove) {
     required: true,
   });
 
-  const morningInput = el('input', {
-    id: `${rowUid}-morning`,
-    class: 'input rx-dose-input',
-    type: 'number',
-    min: '0',
-    max: '9',
-    step: '1',
-    value: '1',
-    'aria-label': 'Morning dose',
-  });
-  const noonInput = el('input', {
-    id: `${rowUid}-noon`,
-    class: 'input rx-dose-input',
-    type: 'number',
-    min: '0',
-    max: '9',
-    step: '1',
-    value: '0',
-    'aria-label': 'Noon dose',
-  });
-  const nightInput = el('input', {
-    id: `${rowUid}-night`,
-    class: 'input rx-dose-input',
-    type: 'number',
-    min: '0',
-    max: '9',
-    step: '1',
-    value: '1',
-    'aria-label': 'Night dose',
-  });
+  let morningDose = 1;
+  let noonDose = 0;
+  let nightDose = 1;
 
   const schedulePreview = el('span', { class: 'badge badge-primary' }, '1-0-1');
-  const updateSchedulePreview = () => {
-    const m = Math.max(0, Number(morningInput.value) || 0);
-    const n = Math.max(0, Number(noonInput.value) || 0);
-    const e = Math.max(0, Number(nightInput.value) || 0);
-    schedulePreview.textContent = `${m}-${n}-${e}`;
-  };
-  [morningInput, noonInput, nightInput].forEach((inp) =>
-    inp.addEventListener('input', updateSchedulePreview)
-  );
+
+  function makeDoseSquare(labelText, initialVal, onUpdate) {
+    let val = initialVal;
+    const sqBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: `rx-dose-square ${val > 0 ? 'is-selected' : ''}`,
+        'aria-pressed': String(val > 0),
+        'aria-label': `${labelText} dose`,
+      },
+      String(val)
+    );
+    sqBtn.addEventListener('click', () => {
+      val = val > 0 ? 0 : 1;
+      sqBtn.textContent = String(val);
+      sqBtn.classList.toggle('is-selected', val > 0);
+      sqBtn.setAttribute('aria-pressed', String(val > 0));
+      onUpdate(val);
+      schedulePreview.textContent = `${morningDose}-${noonDose}-${nightDose}`;
+    });
+    return el('div', { class: 'rx-dose-field' }, [
+      sqBtn,
+      el('span', { class: 'rx-dose-slot-name' }, labelText),
+    ]);
+  }
+
+  const morningSquare = makeDoseSquare('Morning', morningDose, (v) => {
+    morningDose = v;
+  });
+  const noonSquare = makeDoseSquare('Noon', noonDose, (v) => {
+    noonDose = v;
+  });
+  const nightSquare = makeDoseSquare('Night', nightDose, (v) => {
+    nightDose = v;
+  });
 
   const whenSelect = el(
     'select',
@@ -232,9 +232,9 @@ function createMedicineRow(onRemove) {
         schedulePreview,
       ]),
       el('div', { class: 'rx-writer-doses' }, [
-        el('label', { class: 'rx-dose-field' }, [el('span', {}, 'Morning'), morningInput]),
-        el('label', { class: 'rx-dose-field' }, [el('span', {}, 'Noon'), noonInput]),
-        el('label', { class: 'rx-dose-field' }, [el('span', {}, 'Night'), nightInput]),
+        morningSquare,
+        noonSquare,
+        nightSquare,
       ]),
     ]),
     el('div', { class: 'form-row' }, [
@@ -256,19 +256,14 @@ function createMedicineRow(onRemove) {
   return {
     rowEl,
     setFocus: () => nameInput.focus(),
-    readValue: () => {
-      const m = Math.max(0, Number(morningInput.value) || 0);
-      const n = Math.max(0, Number(noonInput.value) || 0);
-      const e = Math.max(0, Number(nightInput.value) || 0);
-      return {
-        medicine_name: nameInput.value.trim(),
-        dosage: dosageInput.value.trim(),
-        schedule: `${m}-${n}-${e}`,
-        when_to_take: whenSelect.value,
-        duration_days: durationInput.value ? Number(durationInput.value) : null,
-        instructions: instructionsInput.value.trim() || null,
-      };
-    },
+    readValue: () => ({
+      medicine_name: nameInput.value.trim(),
+      dosage: dosageInput.value.trim(),
+      schedule: `${morningDose}-${noonDose}-${nightDose}`,
+      when_to_take: whenSelect.value,
+      duration_days: durationInput.value ? Number(durationInput.value) : null,
+      instructions: instructionsInput.value.trim() || null,
+    }),
   };
 }
 
@@ -486,10 +481,13 @@ export function initDoctorPortal() {
     el('div', { class: 'doctor-search-buttons' }, [searchBtn, scanQrBtn]),
   ]);
 
-  const searchCard = el('section', { class: 'card doctor-search-card' }, [
-    el('div', { class: 'card-header' }, [
-      el('h1', { class: 'card-title' }, 'Find Patient'),
-      el('span', { class: 'badge badge-info' }, 'ID format: m-123456 or f-123456'),
+  const searchCard = el('section', { class: 'panel doctor-search-card' }, [
+    el('div', { class: 'panel-header' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'PATIENT LOOKUP'),
+        el('h1', { class: 'doctor-headline mt-1' }, 'Clinical Record'),
+      ]),
+      el('span', { class: 'badge badge-neutral' }, 'ID: m-123456 / f-123456'),
     ]),
     searchForm,
     recentChipsEl,
@@ -543,7 +541,7 @@ export function initDoctorPortal() {
           'button',
           {
             type: 'button',
-            class: 'recent-chip',
+            class: 'chip',
             onClick: () => {
               searchInput.value = id;
               lookupPatient(id);
@@ -831,16 +829,22 @@ export function initDoctorPortal() {
   }
 
   function renderPatientWorkspace(patient) {
-    const infoLine = el('section', { class: 'card patient-info-bar' }, [
-      el('div', { class: 'patient-info-header' }, [
-        el('h2', { class: 'patient-info-name' }, patient.full_name || 'Patient'),
-        el('span', { class: 'badge badge-primary patient-info-id' }, patient.onehealth_id),
+    const infoLine = el('section', { class: 'infostrip doctor-infostrip', 'aria-label': 'Patient demographics' }, [
+      el('div', { class: 'infostrip-cell' }, [
+        el('span', { class: 'label' }, 'Name'),
+        el('strong', { class: 'infostrip-value' }, patient.full_name || 'Patient'),
       ]),
-      el('div', { class: 'patient-info-meta' }, [
-        el('span', {}, formatAge(patient.date_of_birth)),
-        el('span', {}, formatSex(patient.sex)),
-        patient.phone ? el('span', {}, `Phone: ${patient.phone}`) : null,
-        patient.village_address ? el('span', {}, `Address: ${patient.village_address}`) : null,
+      el('div', { class: 'infostrip-cell' }, [
+        el('span', { class: 'label' }, 'Age / Sex'),
+        el('strong', { class: 'infostrip-value' }, `${formatAge(patient.date_of_birth)} · ${formatSex(patient.sex)}`),
+      ]),
+      el('div', { class: 'infostrip-cell' }, [
+        el('span', { class: 'label' }, 'Phone'),
+        el('strong', { class: 'infostrip-value' }, patient.phone || 'Not listed'),
+      ]),
+      el('div', { class: 'infostrip-cell' }, [
+        el('span', { class: 'label' }, 'Address'),
+        el('strong', { class: 'infostrip-value' }, patient.village_address || 'Not listed'),
       ]),
     ]);
 
@@ -853,25 +857,25 @@ export function initDoctorPortal() {
 
     const panelTimeline = el('div', {
       id: 'panel-timeline',
-      class: 'card',
+      class: 'panel',
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-timeline',
     });
     const panelPrescription = el('div', {
       id: 'panel-prescription',
-      class: 'card',
+      class: 'panel',
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-prescription',
     });
     const panelScans = el('div', {
       id: 'scans-tab',
-      class: 'card',
+      class: 'panel',
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-scans',
     });
     const panelLabs = el('div', {
       id: 'labs-tab',
-      class: 'card',
+      class: 'panel',
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-labs',
     });
@@ -886,14 +890,14 @@ export function initDoctorPortal() {
     const tabButtons = {};
     const tablist = el(
       'div',
-      { class: 'doctor-tabs', role: 'tablist', 'aria-label': 'Patient record sections' },
+      { class: 'pill-tabs doctor-pill-tabs', role: 'tablist', 'aria-label': 'Patient record sections' },
       tabDefs.map((tab) => {
         const btn = el(
           'button',
           {
             id: `tab-btn-${tab.id}`,
             type: 'button',
-            class: 'tab-btn',
+            class: 'pill-tab',
             role: 'tab',
             'aria-selected': String(tab.id === activeTab),
             onClick: () => switchTab(tab.id),

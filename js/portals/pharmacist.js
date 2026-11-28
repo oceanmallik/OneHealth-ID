@@ -57,14 +57,19 @@ function renderMedicineDispenseCard(item, index) {
 
     el(
       'div',
-      { class: 'pharm-schedule-grid', role: 'group', 'aria-label': `Schedule ${item.schedule || ''}` },
+      { class: 'rx-schedule', role: 'group', 'aria-label': `Schedule ${item.schedule || ''}` },
       slots.map((slot) =>
         el(
           'div',
-          { class: `pharm-slot ${slot.active ? 'pharm-slot--active' : 'pharm-slot--zero'}` },
+          { class: `rx-slot ${slot.active ? 'rx-slot--taken' : 'rx-slot--empty'}` },
           [
-            el('span', { class: 'pharm-slot-label' }, slot.label),
-            el('strong', { class: 'pharm-slot-count' }, slot.count),
+            el(
+              'div',
+              { class: `rx-square ${slot.active ? 'rx-square--filled' : 'rx-square--empty'}`, 'aria-hidden': 'true' },
+              slot.active ? slot.count : ''
+            ),
+            el('span', { class: 'rx-slot-label' }, slot.label),
+            el('span', { class: 'rx-slot-status' }, slot.active ? 'Take' : 'Skip'),
           ]
         )
       )
@@ -125,10 +130,13 @@ export function initPharmacistPortal() {
   const searchBtn = el('button', { type: 'submit', class: 'btn btn-primary btn-lg-tap' }, 'Look Up');
   const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary btn-lg-tap' }, 'Scan QR');
 
-  const searchCard = el('section', { class: 'card pharm-search-card no-print' }, [
-    el('div', { class: 'card-header' }, [
-      el('h1', { class: 'card-title' }, 'Dispense Active Prescription'),
-      el('span', { class: 'badge badge-success' }, 'Counter View'),
+  const searchCard = el('section', { class: 'panel pharm-search-card no-print' }, [
+    el('div', { class: 'panel-header' }, [
+      el('div', {}, [
+        el('span', { class: 'label' }, 'DISPENSE COUNTER'),
+        el('h1', { class: 'panel-title mt-1' }, 'Active Prescription Lookup'),
+      ]),
+      el('span', { class: 'badge badge-primary' }, 'Active Rx Only'),
     ]),
     el('form', { class: 'pharm-search-form' }, [
       searchInput,

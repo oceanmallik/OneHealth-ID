@@ -130,6 +130,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
     gain: 10,
     scrollSec: 0,
     showPeaks: true,
+    paperMode: 'monitor', // 'monitor' (dark lime HUD) | 'pink' (classic paper)
     playing: false,
     sweepSec: 0,
     caliperActive: false,
@@ -174,7 +175,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
   const titleEl = el('h4', { class: 'angio-meta-title' });
   const dateEl = el('span', { class: 'angio-meta-date' });
   const notesEl = el('p', { class: 'angio-meta-notes' });
-  const hrBadgeEl = el('span', { class: 'badge badge-danger ecg-hr-badge' }, '-- bpm');
+  const hrBadgeEl = el('span', { class: 'badge badge-primary ecg-hr-badge' }, '-- bpm');
   const rhythmBadgeEl = el('span', { class: 'badge badge-neutral' }, 'Regularity --');
   const disclaimerEl = el(
     'span',
@@ -185,7 +186,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
   const metaBar = el('div', { class: 'ecg-meta-bar' }, [
     el('div', { class: 'ecg-meta-left' }, [
       el('div', { class: 'angio-meta-top' }, [
-        el('span', { class: 'badge badge-danger' }, 'ECG'),
+        el('span', { class: 'badge badge-primary' }, 'ECG'),
         dateEl,
       ]),
       titleEl,
@@ -211,6 +212,11 @@ export function initEcgViewer(containerEl, ecgRecords) {
     'button',
     { type: 'button', class: 'btn btn-outline btn-sm', 'aria-pressed': 'true' },
     'R-Peaks: On'
+  );
+  const paperBtn = el(
+    'button',
+    { type: 'button', class: 'btn btn-outline btn-sm', 'aria-pressed': 'false' },
+    'Paper: Monitor'
   );
   const caliperBtn = el(
     'button',
@@ -277,7 +283,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
   const controlsBar = el('div', { class: 'ecg-controls' }, [
     el('div', { class: 'ecg-scroll-row' }, [scrollInput, timeWindowLabel]),
     el('div', { class: 'ecg-toolbar' }, [
-      el('div', { class: 'angio-btn-cluster' }, [playBtn, peaksBtn, caliperBtn, clearCaliperBtn]),
+      el('div', { class: 'angio-btn-cluster' }, [playBtn, peaksBtn, paperBtn, caliperBtn, clearCaliperBtn]),
       el('div', { class: 'angio-btn-cluster' }, [
         el('span', { class: 'ecg-group-label' }, 'Speed:'),
         ...speedButtons,
@@ -354,11 +360,12 @@ export function initEcgViewer(containerEl, ecgRecords) {
   }
 
   function drawPaperGrid(ctx, w, h) {
-    ctx.fillStyle = '#fff6f6';
+    const isMonitor = state.paperMode === 'monitor';
+    ctx.fillStyle = isMonitor ? '#0A0C0B' : '#fff6f6';
     ctx.fillRect(0, 0, w, h);
 
     // 1 mm minor grid
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.20)';
+    ctx.strokeStyle = isMonitor ? 'rgba(182, 242, 58, 0.10)' : 'rgba(239, 68, 68, 0.20)';
     ctx.lineWidth = 0.75;
     ctx.beginPath();
     for (let x = 0; x <= w; x += PX_PER_MM) {
@@ -373,7 +380,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
 
     // 5 mm bold major grid
     const bigStep = PX_PER_MM * 5;
-    ctx.strokeStyle = 'rgba(220, 38, 38, 0.50)';
+    ctx.strokeStyle = isMonitor ? 'rgba(182, 242, 58, 0.24)' : 'rgba(220, 38, 38, 0.50)';
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     for (let x = 0; x <= w; x += bigStep) {
@@ -427,7 +434,8 @@ export function initEcgViewer(containerEl, ecgRecords) {
     const visStart = state.scrollSec;
     const visEnd = visStart + w / pxPerSec;
 
-    ctx.strokeStyle = '#0f172a';
+    const isMonitor = state.paperMode === 'monitor';
+    ctx.strokeStyle = isMonitor ? '#B6F23A' : '#0f172a';
     ctx.lineWidth = 1.85;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -451,7 +459,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
       const sx = timeToX(sweepTime);
       const sy = mvToY(state.samples[sweepIdx]);
       if (sx >= 0 && sx <= w) {
-        ctx.fillStyle = '#dc2626';
+        ctx.fillStyle = isMonitor ? '#ECEFED' : '#dc2626';
         ctx.beginPath();
         ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
         ctx.fill();
@@ -469,8 +477,8 @@ export function initEcgViewer(containerEl, ecgRecords) {
 
         const px = timeToX(t);
         const py = mvToY(state.samples[peakIdx]);
-        ctx.fillStyle = '#0b6e84';
-        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = isMonitor ? '#ECEFED' : '#0b6e84';
+        ctx.strokeStyle = isMonitor ? '#0A0C0B' : '#ffffff';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(px, py, 4, 0, Math.PI * 2);
@@ -480,6 +488,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
     }
 
     // Caliper points & measurement overlay
+    const caliperColor = isMonitor ? '#FFB020' : '#1d4ed8';
     const drawCaliperMarker = (pt, label) => {
       if (!pt) return;
       const x = timeToX(pt.timeSec);
@@ -487,7 +496,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
       if (x < -20 || x > w + 20) return;
 
       ctx.save();
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.strokeStyle = caliperColor;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
@@ -496,7 +505,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
       ctx.stroke();
 
       ctx.setLineDash([]);
-      ctx.fillStyle = '#1d4ed8';
+      ctx.fillStyle = caliperColor;
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -513,10 +522,10 @@ export function initEcgViewer(containerEl, ecgRecords) {
       const y2 = mvToY(state.caliperB.mv);
 
       ctx.save();
-      ctx.fillStyle = 'rgba(29, 78, 216, 0.08)';
+      ctx.fillStyle = isMonitor ? 'rgba(255, 176, 32, 0.10)' : 'rgba(29, 78, 216, 0.08)';
       ctx.fillRect(Math.min(x1, x2), 0, Math.abs(x2 - x1), h);
 
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.strokeStyle = caliperColor;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -661,6 +670,15 @@ export function initEcgViewer(containerEl, ecgRecords) {
     draw();
   }
 
+  function onPaperToggle() {
+    state.paperMode = state.paperMode === 'monitor' ? 'pink' : 'monitor';
+    const isPink = state.paperMode === 'pink';
+    paperBtn.setAttribute('aria-pressed', String(isPink));
+    paperBtn.textContent = isPink ? 'Paper: Classic Pink' : 'Paper: Monitor';
+    canvasWrap.classList.toggle('is-pink-paper', isPink);
+    draw();
+  }
+
   function onCaliperToggle() {
     state.caliperActive = !state.caliperActive;
     caliperBtn.setAttribute('aria-pressed', String(state.caliperActive));
@@ -736,6 +754,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
 
   playBtn.addEventListener('click', togglePlay);
   peaksBtn.addEventListener('click', onPeaksToggle);
+  paperBtn.addEventListener('click', onPaperToggle);
   caliperBtn.addEventListener('click', onCaliperToggle);
   clearCaliperBtn.addEventListener('click', onClearCaliper);
   scrollInput.addEventListener('input', onScrollInput);
@@ -751,6 +770,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
     if (resizeObserver) resizeObserver.disconnect();
     playBtn.removeEventListener('click', togglePlay);
     peaksBtn.removeEventListener('click', onPeaksToggle);
+    paperBtn.removeEventListener('click', onPaperToggle);
     caliperBtn.removeEventListener('click', onCaliperToggle);
     clearCaliperBtn.removeEventListener('click', onClearCaliper);
     scrollInput.removeEventListener('input', onScrollInput);
