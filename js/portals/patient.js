@@ -285,33 +285,11 @@ function pickTopTestNames(results) {
 }
 
 /**
- * 2. Hero: mono label "YOUR HEALTH ID", huge .callsign with Copy button,
- * big tight patient name headline, and English / বাংলা toggle.
+ * 1. Top Health Card with English / বাংলা toggle, Copy ID, and "Show this to a doctor".
  */
-function renderHeroSection(patient, onLangChange) {
+function renderTopHealthCard(patient, onLangChange) {
   const idText = patient.onehealth_id || '';
   const currentLang = getLang();
-
-  const copyBtn = el(
-    'button',
-    {
-      type: 'button',
-      class: 'btn btn-secondary patient-copy-btn',
-      onClick: async () => {
-        const ok = await copyText(idText);
-        if (ok) {
-          copyBtn.textContent = t('copied');
-          toast(`${t('copied')} ${idText}`, 'success');
-          setTimeout(() => {
-            copyBtn.textContent = t('copyId');
-          }, 2000);
-        } else {
-          toast('Could not copy automatically. Please write down your ID.', 'warning');
-        }
-      },
-    },
-    t('copyId')
-  );
 
   const langToggle = el('div', { class: 'pill-tabs', role: 'group', 'aria-label': 'Language' }, [
     el(
@@ -346,17 +324,51 @@ function renderHeroSection(patient, onLangChange) {
     ),
   ]);
 
-  return el('section', { class: 'panel patient-hero no-print', 'aria-labelledby': 'patient-name-heading' }, [
-    el('div', { class: 'patient-hero-top' }, [
-      el('span', { class: 'label patient-hero-kicker' }, t('yourHealthId')),
-      langToggle,
-    ]),
-    el('div', { class: 'callsign' }, [
-      el('strong', { class: 'callsign-code' }, idText || '—'),
-      idText ? copyBtn : null,
-    ]),
-    el('h1', { id: 'patient-name-heading', class: 'patient-hero-headline' }, patient.full_name || 'Patient'),
-  ]);
+  const showDoctorBtn = idText
+    ? el(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-primary btn-lg-tap',
+          onClick: () => openShowDoctorFullscreen(patient),
+        },
+        t('showDoctor')
+      )
+    : null;
+
+  const copyBtn = idText
+    ? el(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-secondary btn-lg-tap',
+          onClick: async () => {
+            const ok = await copyText(idText);
+            if (ok) {
+              copyBtn.textContent = t('copied');
+              toast(`${t('copied')} ${idText}`, 'success');
+              setTimeout(() => {
+                copyBtn.textContent = t('copyId');
+              }, 2000);
+            } else {
+              toast('Could not copy automatically. Please write down your ID.', 'warning');
+            }
+          },
+        },
+        t('copyId')
+      )
+    : null;
+
+  return renderHealthCard(patient, {
+    headerExtra: langToggle,
+    extraActions: [showDoctorBtn, copyBtn].filter(Boolean),
+    labels: {
+      heading: t('myHealthCard'),
+      showAtClinic: t('showAtClinic'),
+      download: t('downloadCard'),
+      print: t('printCard'),
+    },
+  });
 }
 
 /**
@@ -584,23 +596,19 @@ export async function initPatientPortal() {
     files: { loading: true, error: null, data: [] },
   };
 
-  const heroSlot = el('div', { class: 'portal-slot no-print' });
+  const cardSlot = el('div', { class: 'portal-slot' });
   const infoSlot = el('div', { class: 'portal-slot no-print' });
   const rxSlot = el('div', { class: 'portal-slot no-print' });
-  const doctorBtnSlot = el('div', { class: 'portal-slot no-print' });
-  const cardSlot = el('div', { class: 'portal-slot' });
   const timelineSlot = el('section', { class: 'panel no-print', 'aria-labelledby': 'timeline-heading' });
   const numbersSlot = el('div', { class: 'portal-slot no-print' });
   const reportsSlot = el('div', { class: 'portal-slot no-print' });
 
-  // Subtle one-time fade-in on initial load
+  // Subtle one-time fade-in on initial load; Health Card all the way at the top
   root.replaceChildren(
     el('div', { class: 'patient-portal-stack hud-fade-in' }, [
-      heroSlot,
+      cardSlot,
       infoSlot,
       rxSlot,
-      doctorBtnSlot,
-      cardSlot,
       timelineSlot,
       numbersSlot,
       reportsSlot,
@@ -610,7 +618,7 @@ export async function initPatientPortal() {
   const patientId = patient.onehealth_id;
 
   const renderAllLabelsAndSections = () => {
-    heroSlot.replaceChildren(renderHeroSection(patient, renderAllLabelsAndSections));
+    cardSlot.replaceChildren(renderTopHealthCard(patient, renderAllLabelsAndSections));
     infoSlot.replaceChildren(renderInfoStrip(patient));
 
     rxSlot.replaceChildren(
@@ -627,31 +635,6 @@ export async function initPatientPortal() {
           skip: t('skip'),
           daysLeft: (n) => (n === 1 ? t('dayLeft') : t('daysLeft', { n })),
           ended: t('ended'),
-        },
-      })
-    );
-
-    doctorBtnSlot.replaceChildren(
-      patient.onehealth_id
-        ? el(
-            'button',
-            {
-              type: 'button',
-              class: 'btn btn-primary btn-block btn-lg-tap',
-              onClick: () => openShowDoctorFullscreen(patient),
-            },
-            t('showDoctor')
-          )
-        : null
-    );
-
-    cardSlot.replaceChildren(
-      renderHealthCard(patient, {
-        labels: {
-          heading: t('myHealthCard'),
-          showAtClinic: t('showAtClinic'),
-          download: t('downloadCard'),
-          print: t('printCard'),
         },
       })
     );

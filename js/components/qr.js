@@ -191,6 +191,8 @@ export function renderHealthCard(patient, options = {}) {
     print: 'Print card',
     ...(options.labels || {}),
   };
+  const headerExtra = options.headerExtra || null;
+  const extraActions = Array.isArray(options.extraActions) ? options.extraActions : [];
   const idText = patient?.onehealth_id || '';
   const qrCanvas = el('canvas', {
     class: 'health-card-qr-canvas',
@@ -210,7 +212,7 @@ export function renderHealthCard(patient, options = {}) {
     'button',
     {
       type: 'button',
-      class: 'btn btn-primary btn-lg-tap',
+      class: `btn ${extraActions.length ? 'btn-secondary' : 'btn-primary'} btn-lg-tap`,
       onClick: () => {
         try {
           downloadHealthCardPng(patient);
@@ -237,10 +239,13 @@ export function renderHealthCard(patient, options = {}) {
   return el('section', { class: 'panel health-card-section', 'aria-labelledby': 'health-card-heading' }, [
     el('div', { class: 'panel-header no-print' }, [
       el('div', {}, [
-        el('span', { class: 'label' }, 'ID CARD'),
-        el('h2', { id: 'health-card-heading', class: 'panel-title mt-1' }, labels.heading),
+        el('span', { class: 'label' }, 'YOUR HEALTH ID'),
+        el('h1', { id: 'health-card-heading', class: 'panel-title mt-1' }, labels.heading),
       ]),
-      el('span', { class: 'badge badge-primary' }, labels.showAtClinic),
+      el('div', { class: 'health-card-header-right' }, [
+        headerExtra,
+        !headerExtra ? el('span', { class: 'badge badge-primary' }, labels.showAtClinic) : null,
+      ]),
     ]),
 
     el('article', { id: 'printable-health-card', class: 'health-card' }, [
@@ -280,6 +285,10 @@ export function renderHealthCard(patient, options = {}) {
       ]),
     ]),
 
-    el('div', { class: 'health-card-actions no-print' }, [downloadBtn, printBtn]),
+    el('div', { class: 'health-card-actions no-print' }, [
+      ...extraActions,
+      downloadBtn,
+      printBtn,
+    ]),
   ]);
 }

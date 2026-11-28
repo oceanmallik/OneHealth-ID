@@ -1,8 +1,8 @@
 /**
  * Reusable Active Prescription Card component.
  * Shared by both the Patient Portal and Doctor Portal.
- * Features a lime top border, big medicine name + mono dosage,
- * and 3 square Morning / Noon / Night dose indicators.
+ * Styled like a real physical light-paper medical prescription sheet (matching .health-card)
+ * with ℞ letterhead, doctor/date strip, diagnosis, and 3 square Morning/Noon/Night dose boxes.
  */
 import { el, formatDate } from '../ui.js';
 
@@ -16,11 +16,6 @@ const DEFAULT_LABELS = {
   ended: 'Course ended',
 };
 
-/**
- * Parse a `M-N-N` schedule string (e.g. '1-0-1', '1-1-1', '0-0-1').
- * @param {string|null|undefined} schedule
- * @param {object} labels
- */
 function parseScheduleSlots(schedule, labels) {
   const raw = typeof schedule === 'string' ? schedule.trim() : '';
   const parts = raw ? raw.split('-').map((p) => p.trim()) : [];
@@ -46,9 +41,6 @@ function parseScheduleSlots(schedule, labels) {
   });
 }
 
-/**
- * Compute remaining days from issuedAt + duration_days, or fallback to duration label.
- */
 function formatDaysRemaining(durationDays, issuedAt, labels) {
   const days = Number(durationDays);
   if (!Number.isFinite(days) || days <= 0) return null;
@@ -62,9 +54,6 @@ function formatDaysRemaining(durationDays, issuedAt, labels) {
   return remaining === 0 ? labels.ended : labels.daysLeft(remaining);
 }
 
-/**
- * Build the 3-square Morning / Noon / Night dose graphic for one medicine.
- */
 function renderScheduleSquares(schedule, labels) {
   const slots = parseScheduleSlots(schedule, labels);
 
@@ -99,10 +88,7 @@ function renderScheduleSquares(schedule, labels) {
   );
 }
 
-/**
- * Render a single medication card inside the prescription panel.
- */
-function renderMedicineItem(item, issuedAt, labels) {
+function renderMedicineItem(item, index, issuedAt, labels) {
   const metaChips = [];
   if (item.when_to_take) {
     metaChips.push(el('span', { class: 'rx-meta-chip' }, item.when_to_take));
@@ -112,9 +98,12 @@ function renderMedicineItem(item, issuedAt, labels) {
     metaChips.push(el('span', { class: 'rx-meta-chip rx-meta-chip--days' }, daysText));
   }
 
-  return el('li', { class: 'rx-item' }, [
+  return el('li', { class: 'rx-paper-item' }, [
     el('div', { class: 'rx-item-top' }, [
-      el('div', { class: 'rx-med-name' }, item.medicine_name || 'Medicine'),
+      el('div', { class: 'rx-med-heading' }, [
+        el('span', { class: 'rx-med-index' }, `${index + 1}.`),
+        el('span', { class: 'rx-med-name' }, item.medicine_name || 'Medicine'),
+      ]),
       item.dosage ? el('span', { class: 'rx-dosage-mono' }, item.dosage) : null,
     ]),
     renderScheduleSquares(item.schedule, labels),
@@ -126,7 +115,7 @@ function renderMedicineItem(item, issuedAt, labels) {
 }
 
 /**
- * Render an active prescription panel with loading, empty, and error states.
+ * Render an active prescription panel styled as a real medical prescription sheet.
  * @param {object|null} prescription - Result from `getActivePrescription`.
  * @param {object} [options]
  * @param {boolean} [options.loading=false]
@@ -193,34 +182,71 @@ export function renderPrescriptionCard(prescription, options = {}) {
       : [];
   const items = [...rawItems].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const doctorName = prescription.doctor_name || rx.doctor_name || 'Your Doctor';
+  const formattedDoctor = doctorName.startsWith('Dr') ? doctorName : `Dr. ${doctorName}`;
   const issuedAt = rx.created_at || prescription.created_at;
   const issuedDate = formatDate(issuedAt);
 
   return el('section', { class: 'panel rx-panel rx-card--active', 'aria-labelledby': 'rx-heading' }, [
-    el('div', { class: 'panel-header rx-card-header' }, [
-      el('div', { class: 'rx-title-wrap' }, [
-        el('span', { class: 'label rx-kicker' }, 'ACTIVE'),
-        el('h2', { id: 'rx-heading', class: 'rx-heading' }, heading),
+    el('div', { class: 'panel-header rx-panel-top' }, [
+      el('div', {}, [
+        el('span', { class: 'label rx-kicker' }, 'ACTIVE PRESCRIPTION'),
+        el('h2', { id: 'rx-heading', class: 'panel-title mt-1' }, heading),
       ]),
-      el('div', { class: 'rx-doctor-meta' }, [
-        el('span', { class: 'rx-doctor-name' }, doctorName.startsWith('Dr') ? doctorName : `Dr. ${doctorName}`),
-        issuedDate ? el('span', { class: 'rx-issue-date' }, issuedDate) : null,
+      el('span', { class: 'badge badge-primary' }, '℞ Active'),
+    ]),
+
+    el('article', { class: 'rx-paper' }, [
+      // Real prescription letterhead banner (matches Health Card)
+      el('div', { class: 'rx-paper-banner' }, [
+        el('div', { class: 'rx-paper-brand-wrap' }, [
+          el('span', { class: 'rx-symbol', 'aria-hidden': 'true' }, '℞'),
+          el('span', { class: 'rx-paper-brand' }, 'OneHealth Medical Rx'),
+        ]),
+        el('span', { class: 'rx-paper-tag' }, 'PRESCRIPTION'),
+      ]),
+
+      // Prescriber & Date strip
+      el('div', { class: 'rx-paper-meta' }, [
+        el('div', { class: 'rx-paper-meta-cell' }, [
+          el('span', { class: 'rx-paper-label' }, 'PRESCRIBED BY'),
+          el('strong', { class: 'rx-paper-doctor' }, formattedDoctor),
+        ]),
+        el('div', { class: 'rx-paper-meta-cell rx-paper-meta-cell--right' }, [
+          el('span', { class: 'rx-paper-label' }, 'DATE ISSUED'),
+          el('strong', { class: 'rx-paper-date' }, issuedDate || '—'),
+        ]),
+      ]),
+
+      // Diagnosis (Dx) line
+      rx.diagnosis
+        ? el('div', { class: 'rx-paper-dx' }, [
+            el('span', { class: 'rx-paper-label' }, 'DX / FOR'),
+            el('strong', { class: 'rx-paper-dx-val' }, rx.diagnosis),
+          ])
+        : null,
+
+      // Medicine items
+      items.length > 0
+        ? el(
+            'ol',
+            { class: 'rx-paper-list' },
+            items.map((item, idx) => renderMedicineItem(item, idx, issuedAt, labels))
+          )
+        : el('p', { class: 'rx-paper-empty' }, 'No medicine items were listed on this prescription.'),
+
+      // Notes & digital signature footer
+      el('div', { class: 'rx-paper-footer' }, [
+        rx.notes
+          ? el('div', { class: 'rx-paper-notes' }, [
+              el('span', { class: 'rx-paper-label' }, 'DOCTOR NOTE'),
+              el('p', { class: 'rx-paper-notes-text' }, rx.notes),
+            ])
+          : null,
+        el('div', { class: 'rx-paper-signoff' }, [
+          el('span', { class: 'rx-paper-stamp' }, 'DIGITAL RX // VERIFIED'),
+          el('span', { class: 'rx-paper-sig' }, formattedDoctor),
+        ]),
       ]),
     ]),
-    rx.diagnosis
-      ? el('p', { class: 'rx-diagnosis' }, [
-          el('span', { class: 'label' }, 'Diagnosis'),
-          el('span', {}, rx.diagnosis),
-        ])
-      : null,
-    items.length > 0
-      ? el('ul', { class: 'rx-list' }, items.map((item) => renderMedicineItem(item, issuedAt, labels)))
-      : el('p', { class: 'state-message' }, 'No medicine items were listed on this prescription.'),
-    rx.notes
-      ? el('div', { class: 'rx-notes' }, [
-          el('strong', {}, 'Doctor Note: '),
-          rx.notes,
-        ])
-      : null,
   ]);
 }
