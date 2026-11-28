@@ -1,3 +1,310 @@
 /**
- * Pharmacist portal controller (placeholder).
+ * Pharmacist Portal controller.
+ * High-contrast, large-type counter dispense view.
+ * Calls `getActivePrescription` ONLY on search (no timeline or history loaded).
  */
+import { getActivePrescription } from '../api.js';
+import { el, formatDate, setLoading, toast } from '../ui.js';
+import { openQrScannerModal } from '../components/qr-scanner.js';
+
+const ONEHEALTH_ID_REGEX = /^[mf]-\d{6}$/;
+
+function normalizeTags(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string' && value.trim()) {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function parseScheduleCounts(schedule) {
+  const parts = typeof schedule === 'string'
+    ? schedule.trim().split('-').map((p) => p.trim())
+    : [];
+  const labels = ['Morning', 'Noon', 'Night'];
+
+  return labels.map((label, idx) => {
+    const raw = parts[idx] ?? '0';
+    const num = Number(raw);
+    const active = raw !== '' && raw !== '0' && (Number.isNaN(num) ? true : num > 0);
+    return {
+      label,
+      count: raw || '0',
+      active,
+    };
+  });
+}
+
+function renderMedicineDispenseCard(item, index) {
+  const slots = parseScheduleCounts(item.schedule);
+
+  return el('article', { class: 'pharm-med-card' }, [
+    el('div', { class: 'pharm-med-head' }, [
+      el('div', { class: 'pharm-med-title-wrap' }, [
+        el('span', { class: 'pharm-med-num' }, `${index + 1}.`),
+        el('h3', { class: 'pharm-med-name' }, item.medicine_name || 'Medicine'),
+      ]),
+      el('div', { class: 'pharm-dosage-box', 'aria-label': `Dosage ${item.dosage || 'not specified'}` }, [
+        el('span', { class: 'pharm-dosage-label' }, 'DOSAGE'),
+        el('strong', { class: 'pharm-dosage-val' }, item.dosage || 'See note'),
+      ]),
+    ]),
+
+    el(
+      'div',
+      { class: 'pharm-schedule-grid', role: 'group', 'aria-label': `Schedule ${item.schedule || ''}` },
+      slots.map((slot) =>
+        el(
+          'div',
+          { class: `pharm-slot ${slot.active ? 'pharm-slot--active' : 'pharm-slot--zero'}` },
+          [
+            el('span', { class: 'pharm-slot-label' }, slot.label),
+            el('strong', { class: 'pharm-slot-count' }, slot.count),
+          ]
+        )
+      )
+    ),
+
+    el('div', { class: 'pharm-med-details' }, [
+      item.when_to_take
+        ? el('span', { class: 'pharm-detail-chip' }, [
+            el('strong', {}, 'When: '),
+            item.when_to_take,
+          ])
+        : null,
+      item.duration_days
+        ? el('span', { class: 'pharm-detail-chip' }, [
+            el('strong', {}, 'Duration: '),
+            `${item.duration_days} ${Number(item.duration_days) === 1 ? 'day' : 'days'}`,
+          ])
+        : null,
+    ]),
+
+    item.instructions
+      ? el('p', { class: 'pharm-med-instructions' }, [
+          el('strong', {}, 'Instructions: '),
+          item.instructions,
+        ])
+      : null,
+  ]);
+}
+
+function renderAllergiesRow(allergies) {
+  return el('div', { class: 'pharm-allergy-box' }, [
+    el('span', { class: 'pharm-allergy-label' }, 'ALLERGIES (DOUBLE-CHECK):'),
+    el(
+      'div',
+      { class: 'pharm-allergy-badges' },
+      allergies.length > 0
+        ? allergies.map((a) => el('span', { class: 'badge pharm-allergy-badge' }, a))
+        : [el('span', { class: 'badge badge-success' }, 'No known allergies')]
+    ),
+  ]);
+}
+
+/**
+ * Initialize and mount the Pharmacist Portal inside `#portal-main`.
+ */
+export function initPharmacistPortal() {
+  const root = document.getElementById('portal-main');
+  if (!root) return;
+
+  const searchInput = el('input', {
+    id: 'pharm-search-input',
+    class: 'input pharm-search-input',
+    type: 'text',
+    placeholder: 'Patient OneHealth ID (e.g. m-132453)',
+    autocomplete: 'off',
+    'aria-label': 'Patient OneHealth ID',
+  });
+  const searchBtn = el('button', { type: 'submit', class: 'btn btn-primary btn-lg-tap' }, 'Look Up');
+  const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary btn-lg-tap' }, 'Scan QR');
+
+  const searchCard = el('section', { class: 'card pharm-search-card no-print' }, [
+    el('div', { class: 'card-header' }, [
+      el('h1', { class: 'card-title' }, 'Dispense Active Prescription'),
+      el('span', { class: 'badge badge-success' }, 'Counter View'),
+    ]),
+    el('form', { class: 'pharm-search-form' }, [
+      searchInput,
+      el('div', { class: 'doctor-search-buttons' }, [searchBtn, scanQrBtn]),
+    ]),
+  ]);
+
+  const resultsArea = el('div', { class: 'pharm-results-area' });
+
+  root.replaceChildren(
+    el('div', { class: 'pharmacist-portal' }, [searchCard, resultsArea])
+  );
+
+  function renderInitialEmpty() {
+    resultsArea.replaceChildren(
+      el('section', { class: 'card no-print' }, [
+        el('h2', { class: 'card-title' }, 'Ready for next patient'),
+        el(
+          'p',
+          { class: 'state-message mt-4' },
+          'Enter a OneHealth ID or scan the patient’s Health Card QR code to view only their current active prescription and allergy check.'
+        ),
+      ])
+    );
+  }
+
+  async function lookupPrescription(rawId) {
+    const normalized = String(rawId || '').trim().toLowerCase();
+    searchInput.value = normalized;
+
+    if (!ONEHEALTH_ID_REGEX.test(normalized)) {
+      const msg = 'Invalid OneHealth ID. Expected m- or f- followed by 6 digits (e.g. m-132453).';
+      toast(msg, 'error');
+      resultsArea.replaceChildren(
+        el('section', { class: 'card no-print', role: 'alert' }, [
+          el('h2', { class: 'card-title' }, 'Invalid OneHealth ID'),
+          el('p', { class: 'state-message state-message--error mt-4' }, msg),
+        ])
+      );
+      searchInput.focus();
+      return;
+    }
+
+    setLoading(searchBtn, true, 'Checking...');
+    resultsArea.replaceChildren(
+      el('section', { class: 'card no-print', 'aria-busy': 'true' }, [
+        el('p', { class: 'state-message' }, `Fetching active prescription for ${normalized}...`),
+        el('div', { class: 'skeleton-block' }),
+        el('div', { class: 'skeleton-block skeleton-block--short' }),
+      ])
+    );
+
+    const { data, error } = await getActivePrescription(normalized);
+    setLoading(searchBtn, false);
+
+    if (error) {
+      const errText = (error.message || '').toLowerCase();
+      const isNotFound = errText.includes('not found') || errText.includes('no patient');
+      const heading = isNotFound ? 'Patient not found' : 'Could not load prescription';
+      toast(error.message || heading, 'error');
+      resultsArea.replaceChildren(
+        el('section', { class: 'card no-print', role: 'alert' }, [
+          el('h2', { class: 'card-title' }, heading),
+          el('p', { class: 'state-message state-message--error mt-4' }, error.message || heading),
+        ])
+      );
+      return;
+    }
+
+    if (data && data.patient_exists === false) {
+      toast('Patient not found.', 'error');
+      resultsArea.replaceChildren(
+        el('section', { class: 'card no-print', role: 'alert' }, [
+          el('h2', { class: 'card-title' }, 'Patient not found'),
+          el('p', { class: 'state-message state-message--error mt-4' }, `No patient found with ID "${normalized}".`),
+        ])
+      );
+      return;
+    }
+
+    const patientName = data?.patient_name || data?.full_name || data?.patient?.full_name || 'Patient';
+    const patientId = data?.patient_id || data?.onehealth_id || data?.patient?.onehealth_id || normalized;
+    const allergies = normalizeTags(data?.allergies ?? data?.patient?.allergies);
+
+    const rx = data?.prescription !== undefined ? data.prescription : data;
+    const rawItems = Array.isArray(data?.items)
+      ? data.items
+      : Array.isArray(rx?.items)
+        ? rx.items
+        : [];
+    const items = [...rawItems].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
+    if (!data || !rx || (items.length === 0 && !rx.diagnosis && !rx.id)) {
+      resultsArea.replaceChildren(
+        el('section', { class: 'card pharm-empty-rx' }, [
+          el('div', { class: 'pharm-patient-banner' }, [
+            el('h2', { class: 'pharm-patient-name' }, patientName),
+            el('span', { class: 'badge badge-primary pharm-patient-id' }, patientId),
+          ]),
+          renderAllergiesRow(allergies),
+          el('p', { class: 'state-message mt-4' }, 'No active prescription for this patient'),
+        ])
+      );
+      return;
+    }
+
+    const doctorName = data.doctor_name || rx.doctor_name || 'Doctor';
+    const issuedDate = formatDate(rx.created_at || data.created_at) || 'Date unknown';
+    const diagnosis = rx.diagnosis || data.diagnosis || '';
+    const notes = rx.notes || data.notes || '';
+
+    const printBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: 'btn btn-primary btn-lg-tap no-print',
+        onClick: () => window.print(),
+      },
+      'Print / Dispense slip'
+    );
+
+    const slip = el('section', { id: 'pharm-dispense-slip', class: 'card pharm-slip' }, [
+      el('div', { class: 'pharm-slip-top' }, [
+        el('div', { class: 'pharm-patient-banner' }, [
+          el('h2', { class: 'pharm-patient-name' }, patientName),
+          el('span', { class: 'badge badge-primary pharm-patient-id' }, patientId),
+        ]),
+        printBtn,
+      ]),
+
+      renderAllergiesRow(allergies),
+
+      el('div', { class: 'pharm-rx-meta' }, [
+        el('div', { class: 'pharm-meta-item' }, [
+          el('span', { class: 'pharm-meta-label' }, 'Doctor'),
+          el('strong', { class: 'pharm-meta-val' }, doctorName.startsWith('Dr') ? doctorName : `Dr. ${doctorName}`),
+        ]),
+        el('div', { class: 'pharm-meta-item' }, [
+          el('span', { class: 'pharm-meta-label' }, 'Date Issued'),
+          el('strong', { class: 'pharm-meta-val' }, issuedDate),
+        ]),
+        diagnosis
+          ? el('div', { class: 'pharm-meta-item pharm-meta-item--wide' }, [
+              el('span', { class: 'pharm-meta-label' }, 'Diagnosis'),
+              el('strong', { class: 'pharm-meta-val' }, diagnosis),
+            ])
+          : null,
+      ]),
+
+      notes
+        ? el('p', { class: 'pharm-rx-notes' }, [el('strong', {}, 'Notes: '), notes])
+        : null,
+
+      items.length > 0
+        ? el(
+            'div',
+            { class: 'pharm-med-list' },
+            items.map((item, idx) => renderMedicineDispenseCard(item, idx))
+          )
+        : el('p', { class: 'state-message mt-4' }, 'No medicine items listed on this prescription.'),
+    ]);
+
+    resultsArea.replaceChildren(slip);
+  }
+
+  searchCard.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    lookupPrescription(searchInput.value);
+  });
+
+  scanQrBtn.addEventListener('click', () => {
+    openQrScannerModal((decodedId) => {
+      searchInput.value = decodedId;
+      lookupPrescription(decodedId);
+    });
+  });
+
+  renderInitialEmpty();
+}

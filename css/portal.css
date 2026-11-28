@@ -2028,3 +2028,291 @@
   font-weight: 600;
   color: var(--color-text-muted);
 }
+
+/* ==========================================================================
+   Pharmacist Counter Portal & Printable Dispense Slip
+   ========================================================================== */
+
+.pharmacist-portal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.pharm-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .pharm-search-form {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.pharm-search-input {
+  flex: 1;
+  min-height: 52px;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pharm-slip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  border: 2px solid var(--color-primary);
+}
+
+.pharm-slip-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pharm-patient-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pharm-patient-name {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+}
+
+.pharm-patient-id {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  padding: var(--space-1) var(--space-3);
+}
+
+.pharm-allergy-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: #fef2f2;
+  border: 2px solid #fca5a5;
+}
+
+.pharm-allergy-label {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: #991b1b;
+  letter-spacing: 0.03em;
+}
+
+.pharm-allergy-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pharm-allergy-badge {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
+  font-size: 0.9375rem;
+}
+
+.pharm-rx-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 600px) {
+  .pharm-rx-meta {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.pharm-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pharm-meta-item--wide {
+  grid-column: 1 / -1;
+}
+
+.pharm-meta-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.pharm-meta-val {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.pharm-rx-notes {
+  margin: 0;
+  padding: var(--space-3);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  color: var(--color-warning);
+  font-size: 1rem;
+}
+
+.pharm-med-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pharm-med-card {
+  padding: var(--space-4);
+  background-color: var(--color-bg);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pharm-med-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pharm-med-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.pharm-med-num {
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.pharm-med-name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.pharm-dosage-box {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+}
+
+.pharm-dosage-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+
+.pharm-dosage-val {
+  font-size: 1.375rem;
+  font-weight: 900;
+}
+
+.pharm-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.pharm-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.pharm-slot--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.pharm-slot--zero {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.pharm-slot-label {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.pharm-slot-count {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.pharm-med-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pharm-detail-chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+}
+
+.pharm-med-instructions {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--color-text);
+}
+
+@media print {
+  #pharm-dispense-slip {
+    border: 1px solid #0f172a;
+    box-shadow: none;
+    padding: 16px;
+  }
+
+  .pharm-med-card {
+    break-inside: avoid;
+    border-width: 1px;
+  }
+
+  .pharm-dosage-box {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+  }
+}
