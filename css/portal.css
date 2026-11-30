@@ -405,7 +405,7 @@ body.portal-patient .topbar .btn {
   font-weight: 500;
 }
 
-/* Active Prescription Sheet (Real light-paper prescription matching .health-card)
+/* Active Prescription Sheet (Authentic light-paper clinical prescription pad)
    ========================================================================== */
 
 .rx-panel {
@@ -425,69 +425,71 @@ body.portal-patient .topbar .btn {
 }
 
 .rx-paper {
-  border: 1px solid var(--border-hover);
+  border: 1px solid #cbd5e1;
+  border-top: 5px solid #0f4c5c;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: #ffffff;
-  color: #0A0C0B;
+  background-color: #fffefb;
+  color: #0f172a;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 
-.rx-paper-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  background-color: #0A0C0B;
-  color: #ECEFED;
-}
-
-.rx-paper-brand-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.rx-symbol {
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #B6F23A;
-}
-
-.rx-paper-brand {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  color: #ECEFED;
-}
-
-.rx-paper-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: #B6F23A;
-}
-
-.rx-paper-meta {
+.rx-paper-letterhead {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background-color: #f8fafc;
-  border-bottom: 1px solid #cbd5e1;
+  padding: var(--space-4) var(--space-5);
+  background-color: #ffffff;
+  border-bottom: 2px solid #0f4c5c;
 }
 
-.rx-paper-meta-cell {
+.rx-paper-doc-block {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-@media (min-width: 480px) {
-  .rx-paper-meta-cell--right {
+.rx-paper-doctor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.rx-paper-cred {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.rx-paper-clinic-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media (min-width: 520px) {
+  .rx-paper-clinic-block {
     text-align: right;
+    align-items: flex-end;
   }
+}
+
+.rx-paper-brand {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0f4c5c;
+}
+
+.rx-paper-date {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
 }
 
 .rx-paper-label {
@@ -495,37 +497,60 @@ body.portal-patient .topbar .btn {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #475569;
 }
 
-.rx-paper-doctor {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  color: #0A0C0B;
-}
-
-.rx-paper-date {
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #0A0C0B;
-}
-
 .rx-paper-dx {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4);
-  background-color: #ffffff;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background-color: #f8fafc;
   border-bottom: 1px solid #cbd5e1;
+  border-left: 3px solid #0f4c5c;
+}
+
+.rx-paper-dx-tag {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 700;
+  color: #0f4c5c;
 }
 
 .rx-paper-dx-val {
-  font-size: 1.0625rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.rx-pad-body {
+  padding: var(--space-4) var(--space-5);
+  background-color: #fffefb;
+}
+
+.rx-pad-rx-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.rx-symbol {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2rem;
   font-weight: 700;
-  color: #0A0C0B;
+  line-height: 1;
+  color: #0f4c5c;
+}
+
+.rx-pad-rx-rule {
+  flex: 1;
+  height: 1px;
+  background-color: #cbd5e1;
 }
 
 .rx-paper-list {
@@ -535,18 +560,22 @@ body.portal-patient .topbar .btn {
 }
 
 .rx-paper-item {
-  padding: var(--space-4);
-  border-bottom: 1px solid #e2e8f0;
-  background-color: #ffffff;
+  padding: var(--space-3) 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.rx-paper-item:first-child {
+  padding-top: 0;
 }
 
 .rx-paper-item:last-child {
+  padding-bottom: 0;
   border-bottom: none;
 }
 
 .rx-paper-empty {
   margin: 0;
-  padding: var(--space-4);
+  padding: var(--space-3) 0;
   color: #475569;
 }
 
@@ -556,42 +585,201 @@ body.portal-patient .topbar .btn {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .rx-med-heading {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .rx-med-index {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: #475569;
+  color: #0f4c5c;
 }
 
 .rx-med-name {
-  font-size: 1.3125rem;
+  font-size: 1.1875rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0A0C0B;
+  color: #0f172a;
   overflow-wrap: anywhere;
 }
 
 .rx-dosage-mono {
   font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 3px var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 2px 10px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid #0A0C0B;
+  border: 1px solid #cbd5e1;
   background-color: #f1f5f9;
-  color: #0A0C0B;
+  color: #0f172a;
 }
 
+.rx-pad-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.rx-pad-notation {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #0f4c5c;
+  background-color: #f0f9ff;
+  color: #0f4c5c;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rx-pad-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rx-pad-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #cbd5e1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.rx-pad-slot--taken {
+  background-color: #ecfdf5;
+  border-color: #0f766e;
+  color: #115e59;
+}
+
+.rx-pad-slot--skip {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.rx-pad-slot-mark {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.rx-pad-sig-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+  color: #334155;
+}
+
+.rx-pad-sig-label {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  color: #0f4c5c;
+}
+
+.rx-pad-meta-text {
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.rx-pad-duration {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.rx-item-instructions {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  color: #475569;
+  font-style: italic;
+}
+
+.rx-paper-footer {
+  padding: var(--space-4) var(--space-5);
+  background-color: #f8fafc;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rx-paper-notes-text {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: #0f172a;
+}
+
+.rx-paper-signoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid #e2e8f0;
+}
+
+.rx-paper-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+.rx-paper-signature-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 160px;
+}
+
+.rx-paper-sig-hand {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #0f172a;
+  padding: 0 4px 4px;
+  border-bottom: 1px solid #64748b;
+  width: 100%;
+  text-align: right;
+}
+
+.rx-paper-sig-caption {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+/* Pharmacist Counter Schedule Grid (used by pharmacist.js) */
 .rx-schedule {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -664,114 +852,6 @@ body.portal-patient .topbar .btn {
 
 .rx-slot--taken .rx-slot-status {
   color: var(--accent-text);
-}
-
-/* Light-paper slot overrides inside .rx-paper */
-.rx-paper .rx-slot {
-  background-color: #f8fafc;
-  border-color: #cbd5e1;
-}
-
-.rx-paper .rx-slot--taken {
-  background-color: #f7fee7;
-  border-color: #0A0C0B;
-}
-
-.rx-paper .rx-square--filled {
-  background-color: #B6F23A;
-  border: 1.5px solid #0A0C0B;
-  color: #0A0C0B;
-}
-
-.rx-paper .rx-square--empty {
-  background-color: #ffffff;
-  border: 1.5px dashed #94a3b8;
-  color: #64748b;
-}
-
-.rx-paper .rx-slot-label {
-  color: #0A0C0B;
-}
-
-.rx-paper .rx-slot--empty .rx-slot-label,
-.rx-paper .rx-slot--empty .rx-slot-status {
-  color: #475569;
-}
-
-.rx-paper .rx-slot--taken .rx-slot-status {
-  color: #0A0C0B;
-}
-
-.rx-item-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.rx-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  background-color: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #0A0C0B;
-}
-
-.rx-meta-chip--days {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  background-color: #0A0C0B;
-  border-color: #0A0C0B;
-  color: #B6F23A;
-}
-
-.rx-item-instructions {
-  margin: var(--space-2) 0 0;
-  font-size: 1rem;
-  color: #334155;
-}
-
-.rx-paper-footer {
-  padding: var(--space-3) var(--space-4);
-  background-color: #f8fafc;
-  border-top: 1px solid #cbd5e1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.rx-paper-notes-text {
-  margin: 4px 0 0;
-  font-size: 1rem;
-  color: #0A0C0B;
-}
-
-.rx-paper-signoff {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px dashed #cbd5e1;
-}
-
-.rx-paper-stamp {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: #475569;
-}
-
-.rx-paper-sig {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #0A0C0B;
 }
 
 .health-card-header-right {

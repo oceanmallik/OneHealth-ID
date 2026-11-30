@@ -112,7 +112,7 @@ function downloadHealthCardPng(patient) {
 
   // Header text
   ctx.fillStyle = '#ECEFED';
-  ctx.font = 'bold 34px "Space Grotesk", system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 34px "Inter", system-ui, -apple-system, sans-serif';
   ctx.fillText('OneHealth ID', 40, 66);
 
   ctx.fillStyle = '#B6F23A';
@@ -132,7 +132,7 @@ function downloadHealthCardPng(patient) {
   ctx.fillText('NAME', 40, 162);
 
   ctx.fillStyle = '#0A0C0B';
-  ctx.font = 'bold 36px "Space Grotesk", system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 36px "Inter", system-ui, -apple-system, sans-serif';
   ctx.fillText(name.slice(0, 28), 40, 204);
 
   ctx.fillStyle = '#475569';

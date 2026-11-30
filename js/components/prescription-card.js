@@ -54,48 +54,48 @@ function formatDaysRemaining(durationDays, issuedAt, labels) {
   return remaining === 0 ? labels.ended : labels.daysLeft(remaining);
 }
 
-function renderScheduleSquares(schedule, labels) {
+function renderScheduleStrip(schedule, labels) {
   const slots = parseScheduleSlots(schedule, labels);
+  const notation = slots.map((slot) => (slot.taken ? slot.doseText : '0')).join(' - ');
 
   return el(
     'div',
     {
-      class: 'rx-schedule',
+      class: 'rx-pad-schedule',
       role: 'group',
       'aria-label': `Daily schedule ${schedule || 'not specified'}`,
     },
-    slots.map((slot) =>
+    [
+      el('span', { class: 'rx-pad-notation', title: 'Morning - Noon - Night' }, notation),
       el(
         'div',
-        {
-          class: `rx-slot ${slot.taken ? 'rx-slot--taken' : 'rx-slot--empty'}`,
-          'aria-label': `${slot.label}: ${slot.taken ? `${labels.take} ${slot.doseText}` : labels.skip}`,
-        },
-        [
+        { class: 'rx-pad-slots' },
+        slots.map((slot) =>
           el(
-            'div',
+            'span',
             {
-              class: `rx-square ${slot.taken ? 'rx-square--filled' : 'rx-square--empty'}`,
-              'aria-hidden': 'true',
+              class: `rx-pad-slot ${slot.taken ? 'rx-pad-slot--taken' : 'rx-pad-slot--skip'}`,
+              'aria-label': `${slot.label}: ${slot.taken ? `${labels.take} ${slot.doseText}` : labels.skip}`,
             },
-            slot.taken ? slot.doseText : ''
-          ),
-          el('span', { class: 'rx-slot-label' }, slot.label),
-          el('span', { class: 'rx-slot-status' }, slot.taken ? labels.take : labels.skip),
-        ]
-      )
-    )
+            [
+              el('span', { class: 'rx-pad-slot-mark', 'aria-hidden': 'true' }, slot.taken ? `✓ ${slot.doseText}` : '—'),
+              el('span', { class: 'rx-pad-slot-name' }, slot.label),
+            ]
+          )
+        )
+      ),
+    ]
   );
 }
 
 function renderMedicineItem(item, index, issuedAt, labels) {
-  const metaChips = [];
+  const metaParts = [];
   if (item.when_to_take) {
-    metaChips.push(el('span', { class: 'rx-meta-chip' }, item.when_to_take));
+    metaParts.push(el('span', { class: 'rx-pad-meta-text' }, item.when_to_take));
   }
   const daysText = formatDaysRemaining(item.duration_days, issuedAt, labels);
   if (daysText) {
-    metaChips.push(el('span', { class: 'rx-meta-chip rx-meta-chip--days' }, daysText));
+    metaParts.push(el('span', { class: 'rx-pad-duration' }, daysText));
   }
 
   return el('li', { class: 'rx-paper-item' }, [
@@ -106,8 +106,13 @@ function renderMedicineItem(item, index, issuedAt, labels) {
       ]),
       item.dosage ? el('span', { class: 'rx-dosage-mono' }, item.dosage) : null,
     ]),
-    renderScheduleSquares(item.schedule, labels),
-    metaChips.length > 0 ? el('div', { class: 'rx-item-meta' }, metaChips) : null,
+    renderScheduleStrip(item.schedule, labels),
+    metaParts.length > 0
+      ? el('div', { class: 'rx-pad-sig-row' }, [
+          el('span', { class: 'rx-pad-sig-label' }, 'Sig:'),
+          ...metaParts,
+        ])
+      : null,
     item.instructions
       ? el('p', { class: 'rx-item-instructions' }, item.instructions)
       : null,
@@ -196,55 +201,55 @@ export function renderPrescriptionCard(prescription, options = {}) {
     ]),
 
     el('article', { class: 'rx-paper' }, [
-      // Real prescription letterhead banner (matches Health Card)
-      el('div', { class: 'rx-paper-banner' }, [
-        el('div', { class: 'rx-paper-brand-wrap' }, [
-          el('span', { class: 'rx-symbol', 'aria-hidden': 'true' }, '℞'),
-          el('span', { class: 'rx-paper-brand' }, 'OneHealth Medical Rx'),
-        ]),
-        el('span', { class: 'rx-paper-tag' }, 'PRESCRIPTION'),
-      ]),
-
-      // Prescriber & Date strip
-      el('div', { class: 'rx-paper-meta' }, [
-        el('div', { class: 'rx-paper-meta-cell' }, [
-          el('span', { class: 'rx-paper-label' }, 'PRESCRIBED BY'),
+      // Authentic medical prescription letterhead
+      el('header', { class: 'rx-paper-letterhead' }, [
+        el('div', { class: 'rx-paper-doc-block' }, [
           el('strong', { class: 'rx-paper-doctor' }, formattedDoctor),
+          el('span', { class: 'rx-paper-cred' }, 'Registered Physician · OneHealth ID Network'),
         ]),
-        el('div', { class: 'rx-paper-meta-cell rx-paper-meta-cell--right' }, [
-          el('span', { class: 'rx-paper-label' }, 'DATE ISSUED'),
-          el('strong', { class: 'rx-paper-date' }, issuedDate || '—'),
+        el('div', { class: 'rx-paper-clinic-block' }, [
+          el('span', { class: 'rx-paper-brand' }, 'OneHealth Medical Rx'),
+          el('span', { class: 'rx-paper-date' }, issuedDate ? `Date: ${issuedDate}` : 'Date: —'),
         ]),
       ]),
 
-      // Diagnosis (Dx) line
+      // Diagnosis (Dx) strip
       rx.diagnosis
         ? el('div', { class: 'rx-paper-dx' }, [
-            el('span', { class: 'rx-paper-label' }, 'DX / FOR'),
+            el('span', { class: 'rx-paper-dx-tag' }, 'Dx'),
             el('strong', { class: 'rx-paper-dx-val' }, rx.diagnosis),
           ])
         : null,
 
-      // Medicine items
-      items.length > 0
-        ? el(
-            'ol',
-            { class: 'rx-paper-list' },
-            items.map((item, idx) => renderMedicineItem(item, idx, issuedAt, labels))
-          )
-        : el('p', { class: 'rx-paper-empty' }, 'No medicine items were listed on this prescription.'),
+      // Classic Rx symbol + structured medicine lines
+      el('div', { class: 'rx-pad-body' }, [
+        el('div', { class: 'rx-pad-rx-header' }, [
+          el('span', { class: 'rx-symbol', 'aria-hidden': 'true' }, '℞'),
+          el('span', { class: 'rx-pad-rx-rule' }),
+        ]),
+        items.length > 0
+          ? el(
+              'ol',
+              { class: 'rx-paper-list' },
+              items.map((item, idx) => renderMedicineItem(item, idx, issuedAt, labels))
+            )
+          : el('p', { class: 'rx-paper-empty' }, 'No medicine items were listed on this prescription.'),
+      ]),
 
-      // Notes & digital signature footer
-      el('div', { class: 'rx-paper-footer' }, [
+      // Advice / Notes & Physician Signature Footer
+      el('footer', { class: 'rx-paper-footer' }, [
         rx.notes
           ? el('div', { class: 'rx-paper-notes' }, [
-              el('span', { class: 'rx-paper-label' }, 'DOCTOR NOTE'),
+              el('span', { class: 'rx-paper-label' }, 'ADVICE / CLINICAL NOTES'),
               el('p', { class: 'rx-paper-notes-text' }, rx.notes),
             ])
           : null,
         el('div', { class: 'rx-paper-signoff' }, [
-          el('span', { class: 'rx-paper-stamp' }, 'DIGITAL RX // VERIFIED'),
-          el('span', { class: 'rx-paper-sig' }, formattedDoctor),
+          el('span', { class: 'rx-paper-stamp' }, '✓ Verified Digital Prescription'),
+          el('div', { class: 'rx-paper-signature-box' }, [
+            el('span', { class: 'rx-paper-sig-hand' }, formattedDoctor),
+            el('span', { class: 'rx-paper-sig-caption' }, 'Physician Signature'),
+          ]),
         ]),
       ]),
     ]),
