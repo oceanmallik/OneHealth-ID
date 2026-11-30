@@ -111,7 +111,7 @@ function openShowDoctorFullscreen(patient) {
       el('div', { class: 'doctor-scan-inner' }, [
         el('p', { class: 'doctor-scan-brand' }, 'OneHealth ID'),
         qrCanvas,
-        el('strong', { class: 'doctor-scan-id' }, idText || '—'),
+        el('strong', { class: 'doctor-scan-id' }, idText || '-'),
         el('p', { class: 'doctor-scan-name' }, patient?.full_name || ''),
         el('p', { class: 'doctor-scan-hint' }, t('showDoctorHint')),
         closeBtn,

@@ -319,7 +319,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
     scrollInput.disabled = maxScroll <= 0.01;
     scrollInput.value = maxScroll > 0 ? String(Math.round((state.scrollSec / maxScroll) * 1000)) : '0';
     const visEnd = Math.min(state.totalSec, state.scrollSec + getVisibleSeconds());
-    timeWindowLabel.textContent = `${state.scrollSec.toFixed(2)}s–${visEnd.toFixed(2)}s / ${state.totalSec.toFixed(2)}s`;
+    timeWindowLabel.textContent = `${state.scrollSec.toFixed(2)}s - ${visEnd.toFixed(2)}s / ${state.totalSec.toFixed(2)}s`;
   }
 
   function updateCaliperReadout() {
@@ -336,7 +336,7 @@ export function initEcgViewer(containerEl, ecgRecords) {
       return;
     }
     if (!state.caliperB) {
-      caliperReadout.textContent = `Point 1 set (${state.caliperA.timeSec.toFixed(3)}s, ${state.caliperA.mv.toFixed(2)} mV) — click second point.`;
+      caliperReadout.textContent = `Point 1 set (${state.caliperA.timeSec.toFixed(3)}s, ${state.caliperA.mv.toFixed(2)} mV). Click second point.`;
       return;
     }
 

@@ -663,7 +663,7 @@ export function initLabPortal() {
                 el(
                   'span',
                   { class: 'row-link-title' },
-                  item.detail ? `${item.title} — ${item.detail}` : item.title
+                  item.detail ? `${item.title}: ${item.detail}` : item.title
                 ),
               ]),
               el('span', { class: 'row-link-arrow', 'aria-hidden': 'true' }, '✓'),

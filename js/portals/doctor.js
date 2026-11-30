@@ -354,7 +354,7 @@ function openPrescriptionWriterModal(patient, onSuccess) {
   const wrapper = el('div', {}, [formStep, confirmStep]);
 
   const modal = openModal({
-    title: `New Prescription — ${patient.full_name || patient.onehealth_id}`,
+    title: `New Prescription: ${patient.full_name || patient.onehealth_id}`,
     content: wrapper,
     wide: true,
   });
@@ -412,7 +412,7 @@ function openPrescriptionWriterModal(patient, onSuccess) {
           payload.items.map((item) =>
             el('li', {}, [
               el('strong', {}, `${item.medicine_name} (${item.dosage})`),
-              ` — Schedule ${item.schedule}, ${item.when_to_take}`,
+              ` - Schedule ${item.schedule}, ${item.when_to_take}`,
               item.duration_days ? `, ${item.duration_days} days` : '',
               item.instructions ? ` (${item.instructions})` : '',
             ])

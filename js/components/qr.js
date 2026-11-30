@@ -261,7 +261,7 @@ export function renderHealthCard(patient, options = {}) {
           ]),
           el('div', { class: 'health-card-field' }, [
             el('span', { class: 'health-card-label' }, 'OneHealth ID'),
-            el('strong', { class: 'health-card-id' }, idText || '—'),
+            el('strong', { class: 'health-card-id' }, idText || '-'),
           ]),
           el('div', { class: 'health-card-subgrid' }, [
             el('div', { class: 'health-card-field' }, [

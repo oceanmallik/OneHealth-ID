@@ -78,7 +78,7 @@ function renderScheduleStrip(schedule, labels) {
               'aria-label': `${slot.label}: ${slot.taken ? `${labels.take} ${slot.doseText}` : labels.skip}`,
             },
             [
-              el('span', { class: 'rx-pad-slot-mark', 'aria-hidden': 'true' }, slot.taken ? `✓ ${slot.doseText}` : '—'),
+              el('span', { class: 'rx-pad-slot-mark', 'aria-hidden': 'true' }, slot.taken ? `✓ ${slot.doseText}` : '-'),
               el('span', { class: 'rx-pad-slot-name' }, slot.label),
             ]
           )
@@ -209,7 +209,7 @@ export function renderPrescriptionCard(prescription, options = {}) {
         ]),
         el('div', { class: 'rx-paper-clinic-block' }, [
           el('span', { class: 'rx-paper-brand' }, 'OneHealth Medical Rx'),
-          el('span', { class: 'rx-paper-date' }, issuedDate ? `Date: ${issuedDate}` : 'Date: —'),
+          el('span', { class: 'rx-paper-date' }, issuedDate ? `Date: ${issuedDate}` : 'Date: -'),
         ]),
       ]),
 

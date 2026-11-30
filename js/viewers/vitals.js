@@ -59,7 +59,7 @@ function getTrend(latest, previous) {
 
 function formatRefRange(refLow, refHigh, unit) {
   const unitSuffix = unit ? ` ${unit}` : '';
-  if (refLow !== null && refHigh !== null) return `${refLow}–${refHigh}${unitSuffix}`;
+  if (refLow !== null && refHigh !== null) return `${refLow}-${refHigh}${unitSuffix}`;
   if (refLow !== null) return `≥ ${refLow}${unitSuffix}`;
   if (refHigh !== null) return `≤ ${refHigh}${unitSuffix}`;
   return 'No ref range';
