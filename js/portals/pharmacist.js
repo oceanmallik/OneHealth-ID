@@ -123,12 +123,27 @@ export function initPharmacistPortal() {
     id: 'pharm-search-input',
     class: 'input pharm-search-input',
     type: 'text',
-    placeholder: 'Patient OneHealth ID (e.g. m-132453)',
+    placeholder: 'Patient OneHealth ID (e.g. m-942738)',
     autocomplete: 'off',
     'aria-label': 'Patient OneHealth ID',
   });
   const searchBtn = el('button', { type: 'submit', class: 'btn btn-primary btn-lg-tap' }, 'Look Up');
   const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary btn-lg-tap' }, 'Scan QR');
+  const demoChipsEl = el('div', { class: 'recent-chips' }, [
+    el('span', { class: 'recent-chips-label' }, 'Demo ID:'),
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'chip is-active',
+        onClick: () => {
+          searchInput.value = 'm-942738';
+          lookupPrescription('m-942738');
+        },
+      },
+      'm-942738'
+    ),
+  ]);
 
   const searchCard = el('section', { class: 'panel pharm-search-card no-print' }, [
     el('div', { class: 'panel-header' }, [
@@ -142,6 +157,7 @@ export function initPharmacistPortal() {
       searchInput,
       el('div', { class: 'doctor-search-buttons' }, [searchBtn, scanQrBtn]),
     ]),
+    demoChipsEl,
   ]);
 
   const resultsArea = el('div', { class: 'pharm-results-area' });

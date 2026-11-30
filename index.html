@@ -57,7 +57,8 @@
         <p class="mt-4">Checking your session...</p>
       </div>
 
-      <section id="auth-card" class="panel auth-panel" hidden>
+      <div id="auth-workspace" class="auth-workspace" hidden>
+        <section id="auth-card" class="panel auth-panel">
         <div class="auth-tabs-wrap">
           <div class="pill-tabs" role="tablist" aria-label="Authentication options">
             <button
@@ -233,6 +234,74 @@
           </form>
         </div>
       </section>
+
+      <section id="demo-guide-card" class="panel demo-guide-panel">
+        <div class="panel-header demo-guide-header">
+          <h2 class="panel-title">Demo Accounts</h2>
+          <span class="badge badge-primary">Pass: <code>123456</code></span>
+        </div>
+
+        <p class="demo-tip">Log in as Patient first to get their OneHealth ID, then test Doctor, Pharmacist, or Lab.</p>
+
+        <div class="demo-accounts-list">
+          <div class="demo-account-row">
+            <div class="demo-account-info">
+              <span class="badge badge-primary">Patient</span>
+              <code class="demo-account-email">patient1@test.com</code>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm demo-login-btn"
+              data-demo-email="patient1@test.com"
+            >
+              Sign in
+            </button>
+          </div>
+
+          <div class="demo-account-row">
+            <div class="demo-account-info">
+              <span class="badge badge-info">Doctor</span>
+              <code class="demo-account-email">doctor1@test.com</code>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm demo-login-btn"
+              data-demo-email="doctor1@test.com"
+            >
+              Sign in
+            </button>
+          </div>
+
+          <div class="demo-account-row">
+            <div class="demo-account-info">
+              <span class="badge badge-primary">Pharmacist</span>
+              <code class="demo-account-email">pharma1@test.com</code>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm demo-login-btn"
+              data-demo-email="pharma1@test.com"
+            >
+              Sign in
+            </button>
+          </div>
+
+          <div class="demo-account-row">
+            <div class="demo-account-info">
+              <span class="badge badge-neutral">Lab Tech</span>
+              <code class="demo-account-email">lab1@test.com</code>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm demo-login-btn"
+              data-demo-email="lab1@test.com"
+            >
+              Sign in
+            </button>
+          </div>
+        </div>
+      </section>
+      </div>
     </div>
   </main>
 
@@ -254,7 +323,7 @@
     initThemeToggle();
 
     const sessionCheckEl = document.getElementById('session-check');
-    const authCardEl = document.getElementById('auth-card');
+    const authWorkspaceEl = document.getElementById('auth-workspace');
     const tabLogin = document.getElementById('tab-login');
     const tabSignup = document.getElementById('tab-signup');
     const panelLogin = document.getElementById('panel-login');
@@ -314,8 +383,22 @@
         console.error('Session check error:', err);
       }
       sessionCheckEl.hidden = true;
-      authCardEl.hidden = false;
+      if (authWorkspaceEl) authWorkspaceEl.hidden = false;
     })();
+
+    document.querySelectorAll('.demo-login-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const email = btn.getAttribute('data-demo-email') || '';
+        setActiveTab('login');
+        document.getElementById('login-email').value = email;
+        document.getElementById('login-password').value = '123456';
+        if (typeof loginForm.requestSubmit === 'function') {
+          loginForm.requestSubmit();
+        } else {
+          loginBtn.click();
+        }
+      });
+    });
 
     tabLogin.addEventListener('click', () => setActiveTab('login'));
     tabSignup.addEventListener('click', () => setActiveTab('signup'));

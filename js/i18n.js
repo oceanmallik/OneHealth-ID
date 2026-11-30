@@ -66,6 +66,12 @@ const TRANSLATIONS = {
     tabHistory: 'History',
     tabNumbers: 'My Numbers',
     tabReports: 'Reports',
+    downloadRxPng: 'Download PNG',
+    downloadRxPdf: 'Download PDF',
+    preparingPdf: 'Preparing PDF...',
+    rxPngDownloaded: 'Prescription image downloaded.',
+    rxPdfDownloaded: 'Prescription PDF downloaded.',
+    rxDownloadError: 'Could not download prescription.',
   },
   bn: {
     yourHealthId: 'আপনার স্বাস্থ্য আইডি',
@@ -127,6 +133,12 @@ const TRANSLATIONS = {
     tabHistory: 'ইতিহাস',
     tabNumbers: 'পরীক্ষার ফলাফল',
     tabReports: 'রিপোর্ট',
+    downloadRxPng: 'PNG ডাউনলোড',
+    downloadRxPdf: 'PDF ডাউনলোড',
+    preparingPdf: 'PDF তৈরি হচ্ছে...',
+    rxPngDownloaded: 'প্রেসক্রিপশন ছবি ডাউনলোড হয়েছে।',
+    rxPdfDownloaded: 'প্রেসক্রিপশন PDF ডাউনলোড হয়েছে।',
+    rxDownloadError: 'প্রেসক্রিপশন ডাউনলোড করা যায়নি।',
   },
 };
 

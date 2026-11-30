@@ -721,6 +721,8 @@ export async function initPatientPortal() {
         error: state.rx.error,
         onRetry: loadPrescription,
         heading: t('currentMedicines'),
+        allowDownload: true,
+        patient,
         labels: {
           morning: t('morning'),
           noon: t('noon'),
@@ -729,6 +731,12 @@ export async function initPatientPortal() {
           skip: t('skip'),
           daysLeft: (n) => (n === 1 ? t('dayLeft') : t('daysLeft', { n })),
           ended: t('ended'),
+          downloadPng: t('downloadRxPng'),
+          downloadPdf: t('downloadRxPdf'),
+          preparingPdf: t('preparingPdf'),
+          pngDownloaded: t('rxPngDownloaded'),
+          pdfDownloaded: t('rxPdfDownloaded'),
+          downloadError: t('rxDownloadError'),
         },
       })
     );

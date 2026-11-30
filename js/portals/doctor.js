@@ -468,12 +468,27 @@ export function initDoctorPortal() {
     id: 'doctor-search-input',
     class: 'input doctor-search-input',
     type: 'text',
-    placeholder: 'Enter OneHealth ID (e.g. m-132453)',
+    placeholder: 'Enter OneHealth ID (e.g. m-942738)',
     autocomplete: 'off',
     'aria-label': 'Patient OneHealth ID',
   });
   const searchBtn = el('button', { type: 'submit', class: 'btn btn-primary' }, 'Search');
   const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary' }, 'Scan QR');
+  const demoChipsEl = el('div', { class: 'recent-chips' }, [
+    el('span', { class: 'recent-chips-label' }, 'Demo ID:'),
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'chip is-active',
+        onClick: () => {
+          searchInput.value = 'm-942738';
+          lookupPatient('m-942738');
+        },
+      },
+      'm-942738'
+    ),
+  ]);
   const recentChipsEl = el('div', { class: 'recent-chips' });
 
   const searchForm = el('form', { class: 'doctor-search-form' }, [
@@ -487,9 +502,10 @@ export function initDoctorPortal() {
         el('span', { class: 'label' }, 'PATIENT LOOKUP'),
         el('h1', { class: 'doctor-headline mt-1' }, 'Clinical Record'),
       ]),
-      el('span', { class: 'badge badge-neutral' }, 'ID: m-123456 / f-123456'),
+      el('span', { class: 'badge badge-neutral' }, 'ID: m-942738 / f-123456'),
     ]),
     searchForm,
+    demoChipsEl,
     recentChipsEl,
   ]);
 

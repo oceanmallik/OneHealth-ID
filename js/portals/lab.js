@@ -128,12 +128,27 @@ export function initLabPortal() {
     id: 'lab-search-input',
     class: 'input doctor-search-input',
     type: 'text',
-    placeholder: 'Enter OneHealth ID (e.g. m-132453)',
+    placeholder: 'Enter OneHealth ID (e.g. m-942738)',
     autocomplete: 'off',
     'aria-label': 'Patient OneHealth ID',
   });
   const lookupBtn = el('button', { type: 'submit', class: 'btn btn-primary' }, 'Look Up Patient');
   const scanQrBtn = el('button', { type: 'button', class: 'btn btn-secondary' }, 'Scan QR');
+  const demoChipsEl = el('div', { class: 'recent-chips' }, [
+    el('span', { class: 'recent-chips-label' }, 'Demo ID:'),
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'chip is-active',
+        onClick: () => {
+          searchInput.value = 'm-942738';
+          lookupPatient('m-942738');
+        },
+      },
+      'm-942738'
+    ),
+  ]);
   const patientConfirmBox = el('div', { class: 'lab-patient-confirm', hidden: true });
 
   const lookupCard = el('section', { class: 'panel' }, [
@@ -148,6 +163,7 @@ export function initLabPortal() {
       searchInput,
       el('div', { class: 'doctor-search-buttons' }, [lookupBtn, scanQrBtn]),
     ]),
+    demoChipsEl,
     patientConfirmBox,
   ]);
 
