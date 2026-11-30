@@ -1,8 +1,7 @@
 /**
  * Lab Technician Portal controller.
  * Provides patient confirmation lookup (manual ID or QR scan),
- * gated 3-tab upload workspace (Upload scan, Lab numbers / Vitals, ECG data),
- * and a live "Recent uploads for this patient" list.
+ * and a unified 4-tab workspace (Upload scan, Lab numbers / Vitals, ECG data, Recent uploads).
  * Uses only /js/api.js for data operations.
  */
 import {
@@ -163,12 +162,13 @@ export function initLabPortal() {
     { id: 'scan', label: 'Upload scan' },
     { id: 'labs', label: 'Lab numbers / Vitals' },
     { id: 'ecg', label: 'ECG data' },
+    { id: 'recent', label: 'Recent uploads' },
   ];
 
   const tabButtons = {};
   const tabList = el(
     'div',
-    { class: 'pill-tabs lab-pill-tabs', role: 'tablist', 'aria-label': 'Lab entry forms' },
+    { class: 'pill-tabs lab-pill-tabs', role: 'tablist', 'aria-label': 'Lab workspace sections' },
     tabDefs.map((tab) => {
       const btn = el(
         'button',
@@ -177,6 +177,7 @@ export function initLabPortal() {
           type: 'button',
           class: 'pill-tab',
           role: 'tab',
+          'aria-controls': `lab-panel-${tab.id}`,
           'aria-selected': String(tab.id === activeTab),
           onClick: () => switchTab(tab.id),
         },
@@ -539,7 +540,21 @@ export function initLabPortal() {
     [ecgFieldset]
   );
 
-  const panelsByTab = { scan: panelScan, labs: panelLabs, ecg: panelEcg };
+  // --- Tab 4: Recent uploads for this patient ---
+  const recentListWrap = el('div', {}, [
+    el('p', { class: 'state-message' }, 'Confirm a patient above to view recent uploads.'),
+  ]);
+  const panelRecent = el(
+    'div',
+    { id: 'lab-panel-recent', role: 'tabpanel', 'aria-labelledby': 'lab-tab-btn-recent' },
+    [recentListWrap]
+  );
+
+  const panelsByTab = { scan: panelScan, labs: panelLabs, ecg: panelEcg, recent: panelRecent };
+
+  function syncLockNoticeVisibility() {
+    lockNotice.hidden = Boolean(activePatient) || activeTab === 'recent';
+  }
 
   function switchTab(nextTab) {
     activeTab = nextTab;
@@ -548,6 +563,7 @@ export function initLabPortal() {
       tabButtons[t.id].setAttribute('aria-selected', String(selected));
       panelsByTab[t.id].hidden = !selected;
     }
+    syncLockNoticeVisibility();
   }
   switchTab(activeTab);
 
@@ -555,44 +571,32 @@ export function initLabPortal() {
     el('div', { class: 'panel-header' }, [
       el('div', {}, [
         el('span', { class: 'label' }, 'STEP 02 / UPLOAD & RECORD RESULTS'),
-        el('h2', { class: 'panel-title mt-1' }, 'Data Ingestion'),
+        el('h2', { class: 'panel-title mt-1' }, 'Lab Workspace'),
       ]),
     ]),
-    lockNotice,
     tabList,
+    lockNotice,
     panelScan,
     panelLabs,
     panelEcg,
-  ]);
-
-  // 3. Recent uploads for this patient
-  const recentListWrap = el('div', {}, [
-    el('p', { class: 'state-message' }, 'Confirm a patient above to view recent uploads.'),
-  ]);
-  const recentCard = el('section', { class: 'panel' }, [
-    el('div', { class: 'panel-header' }, [
-      el('div', {}, [
-        el('span', { class: 'label' }, 'RECENT LOG'),
-        el('h2', { class: 'panel-title mt-1' }, 'Recent uploads for this patient'),
-      ]),
-    ]),
-    recentListWrap,
+    panelRecent,
   ]);
 
   root.replaceChildren(
-    el('div', { class: 'lab-portal' }, [lookupCard, workspaceCard, recentCard])
+    el('div', { class: 'lab-portal' }, [lookupCard, workspaceCard])
   );
 
   function setWorkspaceEnabled(enabled) {
     scanFieldset.disabled = !enabled;
     labFieldset.disabled = !enabled;
     ecgFieldset.disabled = !enabled;
-    lockNotice.hidden = enabled;
     workspaceCard.classList.toggle('is-locked', !enabled);
+    syncLockNoticeVisibility();
   }
 
   async function refreshRecentUploads() {
     if (!activePatient) {
+      tabButtons.recent.textContent = 'Recent uploads';
       recentListWrap.replaceChildren(
         el('p', { class: 'state-message' }, 'Confirm a patient above to view recent uploads.')
       );
@@ -609,6 +613,7 @@ export function initLabPortal() {
     ]);
 
     if (filesRes.error && labsRes.error) {
+      tabButtons.recent.textContent = 'Recent uploads';
       recentListWrap.replaceChildren(
         el('p', { class: 'state-message state-message--error' }, 'Could not load recent uploads.')
       );
@@ -634,6 +639,9 @@ export function initLabPortal() {
     const combined = [...fileEntries, ...labEntries]
       .sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime())
       .slice(0, 12);
+
+    tabButtons.recent.textContent =
+      combined.length > 0 ? `Recent uploads (${combined.length})` : 'Recent uploads';
 
     if (combined.length === 0) {
       recentListWrap.replaceChildren(

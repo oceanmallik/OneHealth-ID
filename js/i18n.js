@@ -61,6 +61,11 @@ const TRANSLATIONS = {
     trendLowerWarning: 'Your {test} is low. Show your doctor.',
     trendHighStable: 'Your {test} is high. Show your doctor.',
     trendFirstReading: 'Latest {test} recorded.',
+    tabPrescription: 'Prescription',
+    tabHealthCard: 'Health Card & Info',
+    tabHistory: 'History',
+    tabNumbers: 'My Numbers',
+    tabReports: 'Reports',
   },
   bn: {
     yourHealthId: 'আপনার স্বাস্থ্য আইডি',
@@ -117,6 +122,11 @@ const TRANSLATIONS = {
     trendLowerWarning: 'আপনার {test} কম আছে। ডাক্তারকে দেখান।',
     trendHighStable: 'আপনার {test} বেশি আছে। ডাক্তারকে দেখান।',
     trendFirstReading: 'আপনার {test} রেকর্ড করা হয়েছে।',
+    tabPrescription: 'প্রেসক্রিপশন',
+    tabHealthCard: 'হেলথ কার্ড ও তথ্য',
+    tabHistory: 'ইতিহাস',
+    tabNumbers: 'পরীক্ষার ফলাফল',
+    tabReports: 'রিপোর্ট',
   },
 };
 

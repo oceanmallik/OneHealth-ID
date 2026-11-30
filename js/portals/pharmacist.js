@@ -229,75 +229,183 @@ export function initPharmacistPortal() {
         : [];
     const items = [...rawItems].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
-    if (!data || !rx || (items.length === 0 && !rx.diagnosis && !rx.id)) {
-      resultsArea.replaceChildren(
-        el('section', { class: 'card pharm-empty-rx' }, [
-          el('div', { class: 'pharm-patient-banner' }, [
-            el('h2', { class: 'pharm-patient-name' }, patientName),
-            el('span', { class: 'badge badge-primary pharm-patient-id' }, patientId),
+    const hasActiveRx = Boolean(data && rx && (items.length > 0 || rx.diagnosis || rx.id));
+    const doctorName = data?.doctor_name || rx?.doctor_name || 'Doctor';
+    const issuedDate = formatDate(rx?.created_at || data?.created_at) || 'Date unknown';
+    const diagnosis = rx?.diagnosis || data?.diagnosis || '';
+    const notes = rx?.notes || data?.notes || '';
+
+    const printBtn = hasActiveRx
+      ? el(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn-primary btn-lg-tap no-print',
+            onClick: () => window.print(),
+          },
+          'Print / Dispense slip'
+        )
+      : null;
+
+    const allergyQuickBadge = allergies.length > 0
+      ? el('span', { class: 'badge pharm-allergy-badge no-print' }, `Allergies: ${allergies.length}`)
+      : el('span', { class: 'badge badge-success no-print' }, 'No known allergies');
+
+    const tabDefs = [
+      { id: 'prescription', label: 'Prescription' },
+      { id: 'allergies', label: 'Allergies & Safety' },
+      { id: 'details', label: 'Rx Details & Notes' },
+    ];
+
+    const panelPrescription = el(
+      'div',
+      {
+        id: 'pharm-panel-prescription',
+        class: 'pharm-tab-panel',
+        role: 'tabpanel',
+        'aria-labelledby': 'pharm-tab-prescription',
+      },
+      [
+        hasActiveRx
+          ? el('div', { class: 'pharm-rx-summary-strip no-print' }, [
+              diagnosis ? el('span', { class: 'badge badge-neutral' }, `Dx: ${diagnosis}`) : null,
+              el('span', { class: 'badge badge-primary' }, `${items.length} ${items.length === 1 ? 'medicine' : 'medicines'}`),
+            ].filter(Boolean))
+          : null,
+        !hasActiveRx
+          ? el('p', { class: 'state-message mt-4' }, 'No active prescription for this patient')
+          : items.length > 0
+            ? el(
+                'div',
+                { class: 'pharm-med-list' },
+                items.map((item, idx) => renderMedicineDispenseCard(item, idx))
+              )
+            : el('p', { class: 'state-message mt-4' }, 'No medicine items listed on this prescription.'),
+      ].filter(Boolean)
+    );
+
+    const panelAllergies = el(
+      'div',
+      {
+        id: 'pharm-panel-allergies',
+        class: 'pharm-tab-panel',
+        role: 'tabpanel',
+        'aria-labelledby': 'pharm-tab-allergies',
+      },
+      [
+        renderAllergiesRow(allergies),
+        el('div', { class: 'pharm-rx-meta' }, [
+          el('div', { class: 'pharm-meta-item' }, [
+            el('span', { class: 'pharm-meta-label' }, 'Patient Name'),
+            el('strong', { class: 'pharm-meta-val' }, patientName),
           ]),
-          renderAllergiesRow(allergies),
-          el('p', { class: 'state-message mt-4' }, 'No active prescription for this patient'),
-        ])
-      );
-      return;
+          el('div', { class: 'pharm-meta-item' }, [
+            el('span', { class: 'pharm-meta-label' }, 'OneHealth ID'),
+            el('strong', { class: 'pharm-meta-val' }, patientId),
+          ]),
+        ]),
+      ]
+    );
+
+    const panelDetails = el(
+      'div',
+      {
+        id: 'pharm-panel-details',
+        class: 'pharm-tab-panel',
+        role: 'tabpanel',
+        'aria-labelledby': 'pharm-tab-details',
+      },
+      [
+        hasActiveRx
+          ? el('div', { class: 'pharm-details-stack' }, [
+              el('div', { class: 'pharm-rx-meta' }, [
+                el('div', { class: 'pharm-meta-item' }, [
+                  el('span', { class: 'pharm-meta-label' }, 'Doctor'),
+                  el(
+                    'strong',
+                    { class: 'pharm-meta-val' },
+                    doctorName.startsWith('Dr') ? doctorName : `Dr. ${doctorName}`
+                  ),
+                ]),
+                el('div', { class: 'pharm-meta-item' }, [
+                  el('span', { class: 'pharm-meta-label' }, 'Date Issued'),
+                  el('strong', { class: 'pharm-meta-val' }, issuedDate),
+                ]),
+                diagnosis
+                  ? el('div', { class: 'pharm-meta-item pharm-meta-item--wide' }, [
+                      el('span', { class: 'pharm-meta-label' }, 'Diagnosis'),
+                      el('strong', { class: 'pharm-meta-val' }, diagnosis),
+                    ])
+                  : null,
+              ]),
+              notes
+                ? el('p', { class: 'pharm-rx-notes' }, [el('strong', {}, 'Notes: '), notes])
+                : el('p', { class: 'state-message' }, 'No clinical notes added to this prescription.'),
+            ])
+          : el('p', { class: 'state-message' }, 'No active prescription details to display.'),
+      ]
+    );
+
+    const panelsByTab = {
+      prescription: panelPrescription,
+      allergies: panelAllergies,
+      details: panelDetails,
+    };
+
+    const tabButtons = {};
+    let activeTab = 'prescription';
+
+    function switchTab(nextTab) {
+      activeTab = nextTab;
+      for (const tab of tabDefs) {
+        const selected = tab.id === nextTab;
+        tabButtons[tab.id].setAttribute('aria-selected', String(selected));
+        panelsByTab[tab.id].hidden = !selected;
+      }
     }
 
-    const doctorName = data.doctor_name || rx.doctor_name || 'Doctor';
-    const issuedDate = formatDate(rx.created_at || data.created_at) || 'Date unknown';
-    const diagnosis = rx.diagnosis || data.diagnosis || '';
-    const notes = rx.notes || data.notes || '';
-
-    const printBtn = el(
-      'button',
+    const tablist = el(
+      'div',
       {
-        type: 'button',
-        class: 'btn btn-primary btn-lg-tap no-print',
-        onClick: () => window.print(),
+        class: 'pill-tabs pharm-pill-tabs no-print',
+        role: 'tablist',
+        'aria-label': 'Prescription dispense sections',
       },
-      'Print / Dispense slip'
+      tabDefs.map((tab) => {
+        const btn = el(
+          'button',
+          {
+            id: `pharm-tab-${tab.id}`,
+            type: 'button',
+            class: 'pill-tab',
+            role: 'tab',
+            'aria-controls': panelsByTab[tab.id].id,
+            'aria-selected': String(tab.id === activeTab),
+            onClick: () => switchTab(tab.id),
+          },
+          tab.label
+        );
+        tabButtons[tab.id] = btn;
+        return btn;
+      })
     );
+
+    switchTab(activeTab);
 
     const slip = el('section', { id: 'pharm-dispense-slip', class: 'card pharm-slip' }, [
       el('div', { class: 'pharm-slip-top' }, [
         el('div', { class: 'pharm-patient-banner' }, [
           el('h2', { class: 'pharm-patient-name' }, patientName),
           el('span', { class: 'badge badge-primary pharm-patient-id' }, patientId),
+          allergyQuickBadge,
         ]),
         printBtn,
       ]),
-
-      renderAllergiesRow(allergies),
-
-      el('div', { class: 'pharm-rx-meta' }, [
-        el('div', { class: 'pharm-meta-item' }, [
-          el('span', { class: 'pharm-meta-label' }, 'Doctor'),
-          el('strong', { class: 'pharm-meta-val' }, doctorName.startsWith('Dr') ? doctorName : `Dr. ${doctorName}`),
-        ]),
-        el('div', { class: 'pharm-meta-item' }, [
-          el('span', { class: 'pharm-meta-label' }, 'Date Issued'),
-          el('strong', { class: 'pharm-meta-val' }, issuedDate),
-        ]),
-        diagnosis
-          ? el('div', { class: 'pharm-meta-item pharm-meta-item--wide' }, [
-              el('span', { class: 'pharm-meta-label' }, 'Diagnosis'),
-              el('strong', { class: 'pharm-meta-val' }, diagnosis),
-            ])
-          : null,
-      ]),
-
-      notes
-        ? el('p', { class: 'pharm-rx-notes' }, [el('strong', {}, 'Notes: '), notes])
-        : null,
-
-      items.length > 0
-        ? el(
-            'div',
-            { class: 'pharm-med-list' },
-            items.map((item, idx) => renderMedicineDispenseCard(item, idx))
-          )
-        : el('p', { class: 'state-message mt-4' }, 'No medicine items listed on this prescription.'),
-    ]);
+      tablist,
+      panelPrescription,
+      panelAllergies,
+      panelDetails,
+    ].filter(Boolean));
 
     resultsArea.replaceChildren(slip);
   }

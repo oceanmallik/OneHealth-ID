@@ -344,6 +344,32 @@ body.portal-patient .topbar .btn {
   color: var(--muted);
 }
 
+.patient-pill-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.patient-pill-tabs .pill-tab {
+  padding: 0 var(--space-2);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 640px) {
+  .patient-pill-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: var(--radius-pill);
+  }
+
+  .patient-pill-tabs .pill-tab {
+    padding: 0 var(--space-3);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+}
+
 .patient-numbers-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1486,6 +1512,21 @@ body.portal-patient .topbar .btn {
   }
 }
 
+.scans-subtabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 560px) {
+  .scans-subtabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: var(--radius-pill);
+  }
+}
+
 .timeline-filter-select {
   width: 100%;
   max-width: 100%;
@@ -2577,6 +2618,39 @@ body.portal-patient .topbar .btn {
   color: var(--muted);
 }
 
+.pharm-pill-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 560px) {
+  .pharm-pill-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: var(--radius-pill);
+  }
+}
+
+.pharm-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pharm-rx-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pharm-details-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 /* Lab Technician Portal
    ========================================================================== */
 
@@ -2612,15 +2686,15 @@ body.portal-patient .topbar .btn {
 
 .lab-pill-tabs {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
   border-radius: var(--radius-md);
   margin-bottom: var(--space-5);
 }
 
-@media (min-width: 560px) {
+@media (min-width: 680px) {
   .lab-pill-tabs {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-radius: var(--radius-pill);
   }
 }
@@ -2855,5 +2929,9 @@ body.portal-patient .topbar .btn {
 
   .pharm-dosage-box {
     border: 1.5px solid #000000 !important;
+  }
+
+  #pharm-dispense-slip [role="tabpanel"][hidden] {
+    display: flex !important;
   }
 }

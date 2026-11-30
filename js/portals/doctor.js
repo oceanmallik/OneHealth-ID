@@ -505,7 +505,8 @@ export function initDoctorPortal() {
   let rxState = { loading: false, error: null, data: null };
   let filesState = { loading: false, error: null, data: [] };
   let labsState = { loading: false, error: null, data: [] };
-  let activeTab = 'timeline';
+  let activeTab = 'prescription';
+  let activeScanTab = 'xray';
 
   function clearPatientCache() {
     timelineState = { loading: false, error: null, data: [], filter: 'all' };
@@ -637,9 +638,20 @@ export function initDoctorPortal() {
       angioRoot = el('div', { id: 'angiogram-viewer-root', class: 'mt-4' });
       ecgRoot = el('div', { id: 'ecg-viewer-root', class: 'mt-4' });
 
+      const scanSubTabs = [
+        { id: 'xray', label: 'X-ray / Ultrasound' },
+        { id: 'angiogram', label: 'Heart Angiogram' },
+        { id: 'ecg', label: 'ECG Rhythm Strip' },
+      ];
+
       const xraySubsection = el(
         'section',
-        { class: 'scans-subsection', 'aria-labelledby': 'xray-subsection-heading' },
+        {
+          id: 'scans-panel-xray',
+          class: 'scans-subsection',
+          role: 'tabpanel',
+          'aria-labelledby': 'scans-subtab-xray',
+        },
         [
           el('div', { class: 'card-header' }, [
             el('h3', { id: 'xray-subsection-heading', class: 'card-title' }, 'X-ray / Ultrasound'),
@@ -650,7 +662,12 @@ export function initDoctorPortal() {
 
       const angioSubsection = el(
         'section',
-        { class: 'scans-subsection scans-subsection--spaced', 'aria-labelledby': 'angio-subsection-heading' },
+        {
+          id: 'scans-panel-angiogram',
+          class: 'scans-subsection',
+          role: 'tabpanel',
+          'aria-labelledby': 'scans-subtab-angiogram',
+        },
         [
           el('div', { class: 'card-header' }, [
             el('h3', { id: 'angio-subsection-heading', class: 'card-title' }, 'Heart Angiogram'),
@@ -661,7 +678,12 @@ export function initDoctorPortal() {
 
       const ecgSubsection = el(
         'section',
-        { class: 'scans-subsection scans-subsection--spaced', 'aria-labelledby': 'ecg-subsection-heading' },
+        {
+          id: 'scans-panel-ecg',
+          class: 'scans-subsection',
+          role: 'tabpanel',
+          'aria-labelledby': 'scans-subtab-ecg',
+        },
         [
           el('div', { class: 'card-header' }, [
             el('h3', { id: 'ecg-subsection-heading', class: 'card-title' }, 'ECG Rhythm Strip'),
@@ -670,7 +692,50 @@ export function initDoctorPortal() {
         ]
       );
 
-      container.replaceChildren(xraySubsection, angioSubsection, ecgSubsection);
+      const scanPanelsById = {
+        xray: xraySubsection,
+        angiogram: angioSubsection,
+        ecg: ecgSubsection,
+      };
+      const scanTabButtons = {};
+
+      const switchScanTab = (nextSubTab) => {
+        activeScanTab = nextSubTab;
+        for (const sub of scanSubTabs) {
+          const selected = sub.id === nextSubTab;
+          scanTabButtons[sub.id].setAttribute('aria-selected', String(selected));
+          scanPanelsById[sub.id].hidden = !selected;
+        }
+      };
+
+      const scanSubTabList = el(
+        'div',
+        {
+          class: 'pill-tabs scans-subtabs',
+          role: 'tablist',
+          'aria-label': 'Scan and heart study types',
+        },
+        scanSubTabs.map((sub) => {
+          const btn = el(
+            'button',
+            {
+              id: `scans-subtab-${sub.id}`,
+              type: 'button',
+              class: 'pill-tab',
+              role: 'tab',
+              'aria-controls': `scans-panel-${sub.id}`,
+              'aria-selected': String(sub.id === activeScanTab),
+              onClick: () => switchScanTab(sub.id),
+            },
+            sub.label
+          );
+          scanTabButtons[sub.id] = btn;
+          return btn;
+        })
+      );
+
+      switchScanTab(activeScanTab);
+      container.replaceChildren(scanSubTabList, xraySubsection, angioSubsection, ecgSubsection);
     }
 
     if (filesState.loading) {
@@ -849,23 +914,23 @@ export function initDoctorPortal() {
     ]);
 
     const tabDefs = [
-      { id: 'timeline', label: 'Timeline' },
       { id: 'prescription', label: 'Prescription' },
+      { id: 'timeline', label: 'Timeline' },
       { id: 'scans', label: 'Scans & Reports' },
       { id: 'labs', label: 'Labs & Vitals' },
     ];
 
-    const panelTimeline = el('div', {
-      id: 'panel-timeline',
-      class: 'panel',
-      role: 'tabpanel',
-      'aria-labelledby': 'tab-btn-timeline',
-    });
     const panelPrescription = el('div', {
       id: 'panel-prescription',
       class: 'panel',
       role: 'tabpanel',
       'aria-labelledby': 'tab-btn-prescription',
+    });
+    const panelTimeline = el('div', {
+      id: 'panel-timeline',
+      class: 'panel',
+      role: 'tabpanel',
+      'aria-labelledby': 'tab-btn-timeline',
     });
     const panelScans = el('div', {
       id: 'scans-tab',
@@ -881,8 +946,8 @@ export function initDoctorPortal() {
     });
 
     const panelsByTab = {
-      timeline: panelTimeline,
       prescription: panelPrescription,
+      timeline: panelTimeline,
       scans: panelScans,
       labs: panelLabs,
     };
@@ -899,6 +964,7 @@ export function initDoctorPortal() {
             type: 'button',
             class: 'pill-tab',
             role: 'tab',
+            'aria-controls': panelsByTab[tab.id].id,
             'aria-selected': String(tab.id === activeTab),
             onClick: () => switchTab(tab.id),
           },
@@ -924,14 +990,14 @@ export function initDoctorPortal() {
       renderAlertBanner(patient),
       infoLine,
       tablist,
-      panelTimeline,
       panelPrescription,
+      panelTimeline,
       panelScans,
       panelLabs
     );
 
-    renderTimelineTabBody(panelTimeline);
     renderPrescriptionTabBody(panelPrescription);
+    renderTimelineTabBody(panelTimeline);
     renderScansTabBody(panelScans);
     renderLabsTabBody(panelLabs);
 
@@ -1006,7 +1072,8 @@ export function initDoctorPortal() {
     }
 
     activePatient = patient;
-    activeTab = 'timeline';
+    activeTab = 'prescription';
+    activeScanTab = 'xray';
     timelineState = { loading: true, error: null, data: [], filter: 'all' };
     rxState = { loading: true, error: null, data: null };
     filesState = { loading: true, error: null, data: [] };

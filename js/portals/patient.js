@@ -1,8 +1,8 @@
 /**
  * Patient Portal controller.
- * Mobile-first (360px+), telemetry HUD layout backed strictly by /js/api.js.
- * Order: Topbar -> Hero (callsign + name) -> 2x2 Info Strip -> Current Prescription ->
- * "Show this to a doctor" -> Light Health Card -> Telemetry Timeline -> My Numbers & My Reports.
+ * Mobile-first (360px+), tabbed telemetry HUD layout backed strictly by /js/api.js.
+ * Always visible at top: Health Card & Info Strip.
+ * Main tab: Current Prescription. Other tabs: History, My Numbers, Reports.
  */
 import {
   getMyPatient,
@@ -596,6 +596,8 @@ export async function initPatientPortal() {
     files: { loading: true, error: null, data: [] },
   };
 
+  let activeTab = 'prescription';
+
   const cardSlot = el('div', { class: 'portal-slot' });
   const infoSlot = el('div', { class: 'portal-slot no-print' });
   const rxSlot = el('div', { class: 'portal-slot no-print' });
@@ -603,21 +605,113 @@ export async function initPatientPortal() {
   const numbersSlot = el('div', { class: 'portal-slot no-print' });
   const reportsSlot = el('div', { class: 'portal-slot no-print' });
 
-  // Subtle one-time fade-in on initial load; Health Card all the way at the top
+  const tabDefs = [
+    { id: 'prescription', labelKey: 'tabPrescription' },
+    { id: 'history', labelKey: 'tabHistory' },
+    { id: 'numbers', labelKey: 'tabNumbers' },
+    { id: 'reports', labelKey: 'tabReports' },
+  ];
+
+  const tabPanels = {
+    prescription: el(
+      'div',
+      {
+        id: 'patient-panel-prescription',
+        class: 'no-print',
+        role: 'tabpanel',
+        'aria-labelledby': 'patient-tab-prescription',
+      },
+      [rxSlot]
+    ),
+    history: el(
+      'div',
+      {
+        id: 'patient-panel-history',
+        class: 'no-print',
+        role: 'tabpanel',
+        'aria-labelledby': 'patient-tab-history',
+      },
+      [timelineSlot]
+    ),
+    numbers: el(
+      'div',
+      {
+        id: 'patient-panel-numbers',
+        class: 'no-print',
+        role: 'tabpanel',
+        'aria-labelledby': 'patient-tab-numbers',
+      },
+      [numbersSlot]
+    ),
+    reports: el(
+      'div',
+      {
+        id: 'patient-panel-reports',
+        class: 'no-print',
+        role: 'tabpanel',
+        'aria-labelledby': 'patient-tab-reports',
+      },
+      [reportsSlot]
+    ),
+  };
+
+  const tabButtons = {};
+  const tablist = el(
+    'div',
+    {
+      class: 'pill-tabs patient-pill-tabs no-print',
+      role: 'tablist',
+      'aria-label': 'Patient record sections',
+    },
+    tabDefs.map((tab) => {
+      const btn = el(
+        'button',
+        {
+          id: `patient-tab-${tab.id}`,
+          type: 'button',
+          class: 'pill-tab',
+          role: 'tab',
+          'aria-controls': `patient-panel-${tab.id}`,
+          'aria-selected': String(tab.id === activeTab),
+          onClick: () => switchTab(tab.id),
+        },
+        t(tab.labelKey)
+      );
+      tabButtons[tab.id] = btn;
+      return btn;
+    })
+  );
+
+  function switchTab(nextTab) {
+    activeTab = nextTab;
+    for (const tab of tabDefs) {
+      const selected = tab.id === nextTab;
+      tabButtons[tab.id].setAttribute('aria-selected', String(selected));
+      tabPanels[tab.id].hidden = !selected;
+    }
+  }
+
+  switchTab(activeTab);
+
+  // Subtle one-time fade-in on initial load; Health Card & Info always at top, Prescription on main tab
   root.replaceChildren(
     el('div', { class: 'patient-portal-stack hud-fade-in' }, [
       cardSlot,
       infoSlot,
-      rxSlot,
-      timelineSlot,
-      numbersSlot,
-      reportsSlot,
+      tablist,
+      tabPanels.prescription,
+      tabPanels.history,
+      tabPanels.numbers,
+      tabPanels.reports,
     ])
   );
 
   const patientId = patient.onehealth_id;
 
   const renderAllLabelsAndSections = () => {
+    for (const tab of tabDefs) {
+      tabButtons[tab.id].textContent = t(tab.labelKey);
+    }
     cardSlot.replaceChildren(renderTopHealthCard(patient, renderAllLabelsAndSections));
     infoSlot.replaceChildren(renderInfoStrip(patient));
 
